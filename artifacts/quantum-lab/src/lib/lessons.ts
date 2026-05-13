@@ -56,130 +56,169 @@ export const LESSONS: LessonModule[] = [
     dayIndex: 1,
     content: [
       {
-        id: "q1-1",
-        title: "What is a Qubit?",
-        title_ar: "ما هو الكيوبت؟",
-        body: `A classical bit can only be 0 or 1. A qubit, however, can exist in a superposition of both states simultaneously.
+        id: "ds-1",
+        title: "The Setup: Something You Already Know",
+        title_ar: "الإعداد: شيء تعرفه بالفعل",
+        body: `You've seen waves before. Drop a pebble in a pond and ripples spread outward in circles. Now drop two pebbles close together — the ripples from each one collide. Where two crests meet, you get a bigger wave. Where a crest meets a trough, they cancel out. This is called interference, and it's what waves do.
 
-Mathematically:
+You've also seen particles before. A tennis ball flies through the air and hits a wall. It doesn't spread out, it doesn't interfere with itself — it just goes somewhere and stops. Particles are simple.
 
-|ψ⟩ = α|0⟩ + β|1⟩
+Now here's the experiment that broke physics.`,
+        body_ar: `لقد رأيت الأمواج من قبل. ألقِ حصاة في بركة وستنتشر التموجات إلى الخارج في دوائر. الآن ألقِ حصاتين قريبتين — تتصادم الموجات القادمة من كل منهما. حيث يلتقي قمتان، تحصل على موجة أكبر. وحيث تلتقي قمة بقاع، يلغيان بعضهما. هذا يسمى التداخل، وهو ما تفعله الأمواج.
 
-where α and β are complex amplitudes satisfying |α|² + |β|² = 1.
+لقد رأيت الجسيمات أيضاً. كرة التنس تطير في الهواء وتصطدم بالجدار. لا تنتشر، ولا تتداخل مع نفسها — تذهب فقط إلى مكان ما وتتوقف. الجسيمات بسيطة.
 
-When we measure a qubit, it collapses to either |0⟩ with probability |α|² or |1⟩ with probability |β|².`,
-        body_ar: `البت الكلاسيكي لا يمكنه أن يكون إلا 0 أو 1. أما الكيوبت، فيمكنه الوجود في تراكب من الحالتين معاً في آنٍ واحد.
-
-رياضياً:
-
-|ψ⟩ = α|0⟩ + β|1⟩
-
-حيث α وβ معاملات مركبة تستوفي الشرط: |α|² + |β|² = 1
-
-عند قياس الكيوبت، يتفكك إما إلى |0⟩ باحتمال |α|²، أو إلى |1⟩ باحتمال |β|².`,
-        visualHint: "bloch",
-        blochState: { theta: 0, phi: 0 },
+والآن، ها هي التجربة التي كسرت الفيزياء.`,
+        visualHint: "none",
       },
       {
-        id: "q1-2",
-        title: "The Bloch Sphere",
-        title_ar: "كرة بلوخ",
-        body: `The Bloch sphere is a geometric representation of the pure state space of a qubit. Any qubit state can be mapped to a point on the sphere:
+        id: "ds-2",
+        title: "Firing Bullets at a Wall",
+        title_ar: "إطلاق رصاص على الجدار",
+        body: `Imagine a wall with two narrow slits cut into it, and a detector screen behind it.
 
-|ψ⟩ = cos(θ/2)|0⟩ + e^{iφ}sin(θ/2)|1⟩
+First, fire ordinary bullets at the two slits. Most hit the wall, but some pass through one slit or the other. On the screen, you'd see two clumps of bullet-marks — one behind each slit. Exactly what you'd expect.
 
-• North pole (θ=0): |0⟩ state
-• South pole (θ=π): |1⟩ state
-• Equator: Equal superposition states (like |+⟩ and |-⟩)
+Now replace the bullets with water waves. The waves pass through both slits at once, spread out on the other side, and interfere with each other. On the screen, you see a striped pattern — bright bands where wave crests reinforce, dark bands where they cancel. Classic interference. Still makes sense.
 
-Interact with the Bloch sphere to explore different quantum states!`,
-        body_ar: `كرة بلوخ هي تمثيل هندسي لفضاء الحالات النقية للكيوبت. يمكن رسم أي حالة كيوبت على نقطة على الكرة:
+Now comes the strange part.`,
+        body_ar: `تخيّل جداراً به شقان ضيقان، وخلفه شاشة كاشفة.
 
-|ψ⟩ = cos(θ/2)|0⟩ + e^{iφ}sin(θ/2)|1⟩
+أولاً، أطلق رصاصاً عادياً نحو الشقين. معظمها يصطدم بالجدار، لكن بعضها يمر عبر أحد الشقين. على الشاشة، سترى كتلتين من آثار الرصاص — إحداها خلف كل شق. تماماً كما تتوقع.
 
-• القطب الشمالي (θ=0): الحالة |0⟩
-• القطب الجنوبي (θ=π): الحالة |1⟩
-• خط الاستواء: حالات التراكب المتساوي (مثل |+⟩ و|-⟩)
+الآن استبدل الرصاص بأمواج مائية. تمر الأمواج عبر الشقين في آنٍ واحد، وتنتشر على الجانب الآخر، وتتداخل مع بعضها. على الشاشة، ترى نمطاً مخططاً — أشرطة ساطعة حيث تتعزز قمم الموجات، وأشرطة داكنة حيث تلغي بعضها. تداخل كلاسيكي. لا يزال منطقياً.
 
-تفاعل مع كرة بلوخ لاستكشاف حالات كمومية مختلفة!`,
+والآن يأتي الجزء الغريب.`,
+        visualHint: "none",
+      },
+      {
+        id: "ds-3",
+        title: "What Electrons Actually Do",
+        title_ar: "ما تفعله الإلكترونات فعلاً",
+        body: `Let's fire electrons at the double slit. Electrons are particles — they have mass, they have charge, you can detect a single one hitting the screen at one exact spot. So you'd expect the "two clumps" pattern, like bullets.
+
+Instead, you get the striped interference pattern. Like waves.
+
+This means electrons — individual particles — are somehow passing through both slits at once and interfering with themselves. An electron doesn't take one path. Until it hits the screen, it exists in a combination of all possible paths simultaneously. This is superposition: a quantum object can be in multiple states at the same time.
+
+Even more strangely, if you fire electrons one at a time, waiting minutes between each one, the interference pattern still builds up gradually on the screen. Each electron is only interfering with itself.`,
+        body_ar: `لنطلق إلكترونات نحو الشق المزدوج. الإلكترونات جسيمات — لها كتلة، ولها شحنة، ويمكنك رصد إلكترون واحد يصطدم بالشاشة في نقطة محددة. إذن تتوقع نمط "الكتلتين"، كالرصاص.
+
+لكنك بدلاً من ذلك تحصل على نمط التداخل المخطط. مثل الأمواج.
+
+هذا يعني أن الإلكترونات — جسيمات منفردة — تمر بطريقة ما عبر الشقين في آنٍ واحد وتتداخل مع نفسها. الإلكترون لا يسلك مساراً واحداً. حتى يصطدم بالشاشة، يوجد في تركيبة من جميع المسارات الممكنة في آنٍ واحد. هذا هو التراكب: يمكن للجسيم الكمومي أن يكون في حالات متعددة في نفس الوقت.
+
+والأغرب من ذلك، لو أطلقت الإلكترونات واحداً تلو الآخر، منتظراً دقائق بين كل إطلاق، لا يزال نمط التداخل يتشكل تدريجياً على الشاشة. كل إلكترون يتداخل مع نفسه فقط.`,
+        visualHint: "none",
+      },
+      {
+        id: "ds-4",
+        title: "Now Watch — And Ruin It",
+        title_ar: "الآن راقب — وأفسد كل شيء",
+        body: `Scientists got curious: which slit is the electron actually going through? So they set up a detector at the slits to watch and find out.
+
+The moment you measure which slit the electron passes through, the interference pattern vanishes. You're back to two clumps, like bullets.
+
+The act of observing which path the electron took forces it to pick one — it collapses from a superposition of both possibilities into a single definite state. The measurement itself changed the outcome.
+
+This isn't a flaw in the equipment. It's something deeper: in quantum mechanics, a particle doesn't have a definite state until it's measured. Before measurement, the question "which slit did it go through?" simply doesn't have an answer.
+
+This is called wavefunction collapse, and it's one of the most debated ideas in all of physics.`,
+        body_ar: `فضول العلماء استيقظ: أي شق يمر الإلكترون فعلاً؟ فنصبوا كاشفاً عند الشقين لمراقبة ذلك.
+
+في اللحظة التي تقيس فيها الشق الذي مر منه الإلكترون، يختفي نمط التداخل. تعود إلى كتلتين، مثل الرصاص.
+
+فعل المراقبة لأي مسار سلك الإلكترون يجبره على الاختيار — ينهار من تراكب كلتا الاحتمالين إلى حالة واحدة محددة. القياس نفسه غيّر النتيجة.
+
+هذا ليس خللاً في المعدات. إنه شيء أعمق: في ميكانيكا الكم، لا يكون للجسيم حالة محددة حتى يُقاس. قبل القياس، سؤال "أي شق مر منه؟" ببساطة لا توجد له إجابة.
+
+يُسمى هذا انهيار دالة الموجة، وهو من أكثر الأفكار نقاشاً في تاريخ الفيزياء.`,
+        visualHint: "none",
+      },
+      {
+        id: "ds-5",
+        title: "The Bridge to Qubits",
+        title_ar: "الجسر إلى الكيوبتات",
+        body: `A regular computer bit is like a bullet: it's either 0 or it's 1. One clump or the other.
+
+A qubit is like an electron in the double-slit experiment. Before you measure it, it can be in a superposition of 0 and 1 simultaneously — existing in both states at once, with a certain probability of being found in each when you look. The moment you measure it, it snaps to one value.
+
+This is exactly the same physics you just learned. The double-slit experiment isn't just a curiosity — it's a demonstration of the core principle that makes quantum computers fundamentally different from anything that came before.
+
+In the next lesson, we'll look at qubits directly: what they are, how superposition is represented mathematically, and how it gives quantum computers their unusual power.`,
+        body_ar: `البت الحاسوبي العادي مثل الرصاصة: إما 0 أو 1. كتلة أو أخرى.
+
+الكيوبت مثل الإلكترون في تجربة الشق المزدوج. قبل قياسه، يمكن أن يكون في تراكب من 0 و1 في آنٍ واحد — موجود في كلتا الحالتين معاً، مع احتمال معين لإيجاده في كل منهما عند القياس. في اللحظة التي تقيسه، ينقلب إلى قيمة واحدة.
+
+هذه هي بالضبط نفس الفيزياء التي تعلمتها للتو. تجربة الشق المزدوج ليست مجرد فضول — إنها عرض للمبدأ الجوهري الذي يجعل الحواسيب الكمومية مختلفة جذرياً عن أي شيء سبق.
+
+في الدرس القادم، سننظر مباشرة في الكيوبتات: ما هي، وكيف يُمثَّل التراكب رياضياً، وكيف يمنح الحواسيب الكمومية قوتها غير المعتادة.`,
         visualHint: "bloch",
         blochState: { theta: Math.PI / 2, phi: 0 },
-      },
-      {
-        id: "q1-3",
-        title: "Common Qubit States",
-        title_ar: "حالات الكيوبت الشائعة",
-        body: `Key states on the Bloch sphere:
-
-|+⟩ = (|0⟩ + |1⟩)/√2  — +X axis  (θ=π/2, φ=0)
-|-⟩ = (|0⟩ - |1⟩)/√2  — -X axis  (θ=π/2, φ=π)
-|i⟩ = (|0⟩ + i|1⟩)/√2 — +Y axis  (θ=π/2, φ=π/2)
-
-These are the eigenstates of the Pauli X and Y operators.`,
-        body_ar: `الحالات الرئيسية على كرة بلوخ:
-
-|+⟩ = (|0⟩ + |1⟩)/√2  — محور +X  (θ=π/2, φ=0)
-|-⟩ = (|0⟩ - |1⟩)/√2  — محور -X  (θ=π/2, φ=π)
-|i⟩ = (|0⟩ + i|1⟩)/√2 — محور +Y  (θ=π/2, φ=π/2)
-
-هذه هي الحالات الذاتية لمشغلَي باولي X وY.`,
-        visualHint: "bloch",
-        blochState: { theta: Math.PI / 2, phi: Math.PI / 2 },
       },
     ],
     faqs: [
       {
-        question: "Why can't we just say a qubit is 'both 0 and 1 at the same time'?",
-        question_ar: "لماذا لا يمكننا القول إن الكيوبت هو '0 و1 في آنٍ واحد'؟",
-        answer: "That's a common simplification, but it's misleading. A qubit in superposition is not simultaneously 0 AND 1 — it's in a mathematical combination of states with specific amplitudes. When measured, it gives a definite result according to those probabilities. The 'both at once' description misses the phase information that makes quantum computing powerful.",
-        answer_ar: "هذا تبسيط شائع، لكنه مضلل. الكيوبت في التراكب ليس 0 و1 في آنٍ واحد — بل هو في تركيبة رياضية من الحالتين بمعاملات محددة. عند القياس، يعطي نتيجة محددة وفق تلك الاحتمالات. وصف 'الاثنين معاً' يُغفل معلومات الطور التي تجعل الحوسبة الكمومية قوية.",
+        question: "Why does the interference pattern appear even when electrons are fired one at a time?",
+        question_ar: "لماذا يظهر نمط التداخل حتى عند إطلاق الإلكترونات واحداً تلو الآخر؟",
+        answer: "Each individual electron travels as a wave of probability — it passes through both slits simultaneously and interferes with itself. Over many electrons, the pattern of where they land builds up into the striped interference pattern. There is nothing else for the electron to interfere with; it is genuinely interfering with its own superimposed paths.",
+        answer_ar: "كل إلكترون منفرد يسافر كموجة احتمالية — يمر عبر كلا الشقين في آنٍ واحد ويتداخل مع نفسه. مع كثير من الإلكترونات، يتشكل نمط أماكن سقوطها إلى نمط التداخل المخطط. لا يوجد شيء آخر يتداخل معه الإلكترون؛ فهو يتداخل حقاً مع مساراته المتراكبة.",
       },
       {
-        question: "Can I observe a qubit in superposition without collapsing it?",
-        question_ar: "هل يمكنني مراقبة كيوبت في التراكب دون أن أتسبب في تفككه؟",
-        answer: "No — any interaction that gains information about which state a qubit is in will cause collapse. This is the measurement problem in quantum mechanics. Sophisticated techniques like quantum error correction work around this, but they can't avoid it fundamentally.",
-        answer_ar: "لا — أي تفاعل يكتسب معلومات عن حالة الكيوبت سيؤدي إلى تفككه. هذه هي إشكالية القياس في ميكانيكا الكم. تقنيات متطورة مثل تصحيح الأخطاء الكمومية تتحايل على هذا، لكنها لا تتجنبه بشكل جذري.",
+        question: "Why does measuring which slit the electron goes through destroy the interference pattern?",
+        question_ar: "لماذا يُدمّر قياس الشق الذي مر منه الإلكترون نمط التداخل؟",
+        answer: "When you gain information about which path the electron took, you force it to have a definite path. A particle with one definite path cannot interfere with itself across two paths. The interference relies on the electron being in superposition of both paths at once — the moment that superposition collapses, the wave-like behaviour vanishes.",
+        answer_ar: "عندما تكتسب معلومات عن المسار الذي سلكه الإلكترون، تجبره على امتلاك مسار محدد. الجسيم ذو المسار الواحد المحدد لا يستطيع التداخل مع نفسه عبر مسارين. يعتمد التداخل على وجود الإلكترون في تراكب كلا المسارين في آنٍ واحد — في اللحظة التي ينهار فيها ذلك التراكب، يختفي السلوك الموجي.",
       },
       {
-        question: "How is a qubit physically implemented?",
-        question_ar: "كيف يُنفَّذ الكيوبت فيزيائياً؟",
-        answer: "There are many physical implementations: superconducting circuits (IBM, Google), trapped ions (IonQ, Honeywell), photonic qubits, nitrogen-vacancy centres in diamond, and topological qubits (Microsoft). Each has different trade-offs in coherence time, gate fidelity, and scalability.",
-        answer_ar: "هناك تطبيقات فيزيائية عديدة: الدوائر فائقة التوصيل (IBM، Google)، الأيونات المحصورة (IonQ، Honeywell)، الكيوبتات الضوئية، مراكز النيتروجين-الفراغ في الماس، والكيوبتات الطوبولوجية (Microsoft). لكل منها مقايضات مختلفة في زمن التماسك ودقة البوابات والقابلية للتوسع.",
+        question: "Is wave-particle duality saying electrons are actually waves?",
+        question_ar: "هل ازدواجية الموجة-الجسيم تقول إن الإلكترونات موجات فعلاً؟",
+        answer: "Not exactly. Electrons are neither classical particles nor classical waves — they are quantum objects that behave like waves when unobserved and like particles when measured. The 'wave' is a wave of probability amplitude, not a physical ripple in a medium. This is one of the genuinely strange things about quantum mechanics: the categories of 'wave' and 'particle' both fail to fully describe quantum objects.",
+        answer_ar: "ليس تماماً. الإلكترونات ليست جسيمات كلاسيكية ولا أمواجاً كلاسيكية — إنها أجسام كمومية تتصرف كالأمواج حين لا تُرصد وكالجسيمات حين تُقاس. 'الموجة' هي موجة من السعة الاحتمالية، وليست تموجاً فيزيائياً في وسط ما. هذا أحد الأشياء الغريبة حقاً في ميكانيكا الكم: فئتا 'الموجة' و'الجسيم' كلتاهما تفشلان في وصف الأجسام الكمومية بالكامل.",
       },
       {
-        question: "What is decoherence?",
-        question_ar: "ما هو فك التماسك؟",
-        answer: "Decoherence is when a qubit's quantum state becomes entangled with the environment, causing it to lose its quantum properties and behave classically. It's the main challenge in building practical quantum computers. Current qubit coherence times range from microseconds to milliseconds.",
-        answer_ar: "فك التماسك هو عندما تتشابك الحالة الكمومية للكيوبت مع البيئة المحيطة، مما يجعله يفقد خصائصه الكمومية ويتصرف بشكل كلاسيكي. إنه التحدي الرئيسي في بناء حاسبات كمومية عملية. تتراوح أزمنة تماسك الكيوبتات الحالية من ميكروثوانٍ إلى مللي ثوانٍ.",
+        question: "What is wavefunction collapse, exactly?",
+        question_ar: "ما هو انهيار دالة الموجة بالضبط؟",
+        answer: "Before measurement, a quantum particle is described by a wavefunction — a mathematical object encoding the probabilities of all possible outcomes. When a measurement happens, this wavefunction 'collapses' to a single definite value. Why this happens — and what it means physically — is called the measurement problem, and physicists have argued about it for a century without full agreement.",
+        answer_ar: "قبل القياس، يُوصف الجسيم الكمومي بدالة موجة — كائن رياضي يُشفّر احتمالات جميع النتائج الممكنة. عند حدوث القياس، 'تنهار' دالة الموجة إلى قيمة واحدة محددة. لماذا يحدث هذا — وما معناه فيزيائياً — يُسمى مشكلة القياس، وقد تجادل فيزيائيون حولها لمئة عام دون اتفاق كامل.",
       },
     ],
     quiz: [
       {
-        question: "What happens to a qubit when you measure it?",
-        question_ar: "ماذا يحدث للكيوبت عند قياسه؟",
-        options: ["It stays in superposition", "It collapses to either |0⟩ or |1⟩", "It becomes two bits", "Nothing changes"],
-        options_ar: ["يبقى في التراكب", "يتفكك إلى |0⟩ أو |1⟩", "يصبح بتين", "لا شيء يتغير"],
-        correctIndex: 1,
-        explanation: "Measurement causes the qubit to collapse from its superposition state to a definite classical outcome — either 0 or 1 — with probabilities determined by its amplitudes.",
-        explanation_ar: "يؤدي القياس إلى تفكك الكيوبت من حالة التراكب إلى نتيجة كلاسيكية محددة — إما 0 أو 1 — باحتمالات تحددها معاملاته.",
-      },
-      {
-        question: "Where on the Bloch sphere is the |0⟩ state located?",
-        question_ar: "أين تقع الحالة |0⟩ على كرة بلوخ؟",
-        options: ["South pole", "Equator", "North pole", "Origin"],
-        options_ar: ["القطب الجنوبي", "خط الاستواء", "القطب الشمالي", "المركز"],
+        question: "When electrons are fired at a double slit without any detector, what pattern appears on the screen?",
+        question_ar: "عند إطلاق إلكترونات نحو شق مزدوج دون أي كاشف، ما النمط الذي يظهر على الشاشة؟",
+        options: ["Two clumps, like bullets", "A single central band", "A striped interference pattern", "Random scattered dots"],
+        options_ar: ["كتلتان، مثل الرصاص", "شريط مركزي واحد", "نمط تداخل مخطط", "نقاط متناثرة عشوائياً"],
         correctIndex: 2,
-        explanation: "The |0⟩ state corresponds to θ=0, which places it at the north pole of the Bloch sphere.",
-        explanation_ar: "تقابل الحالة |0⟩ الزاوية θ=0، مما يضعها عند القطب الشمالي لكرة بلوخ.",
+        explanation: "Electrons behave like waves when unobserved, passing through both slits simultaneously and interfering with themselves. This produces a striped interference pattern — bright bands where paths reinforce, dark bands where they cancel.",
+        explanation_ar: "تتصرف الإلكترونات كالأمواج حين لا تُرصد، وتمر عبر كلا الشقين في آنٍ واحد وتتداخل مع نفسها. هذا ينتج نمطاً مخططاً — أشرطة ساطعة حيث تتعزز المسارات، وأشرطة داكنة حيث تلغي بعضها.",
       },
       {
-        question: "For a qubit |ψ⟩ = α|0⟩ + β|1⟩, what constraint must α and β satisfy?",
-        question_ar: "في الكيوبت |ψ⟩ = α|0⟩ + β|1⟩، ما الشرط الواجب توافره في α وβ؟",
-        options: ["α + β = 1", "|α|² + |β|² = 1", "α = β", "α · β = 0"],
-        options_ar: ["α + β = 1", "|α|² + |β|² = 1", "α = β", "α · β = 0"],
+        question: "What happens to the interference pattern when you add a detector to watch which slit each electron passes through?",
+        question_ar: "ماذا يحدث لنمط التداخل عند إضافة كاشف لمراقبة الشق الذي يمر منه كل إلكترون؟",
+        options: ["The pattern becomes sharper", "The pattern disappears, replaced by two clumps", "The pattern shifts sideways", "Nothing changes"],
+        options_ar: ["يصبح النمط أكثر حدة", "يختفي النمط ويُستبدل بكتلتين", "ينزاح النمط جانباً", "لا شيء يتغير"],
         correctIndex: 1,
-        explanation: "The normalization constraint requires |α|² + |β|² = 1, ensuring that measurement probabilities sum to 1.",
-        explanation_ar: "تشترط قيد التسوية أن يكون |α|² + |β|² = 1، لضمان أن مجموع احتمالات القياس يساوي 1.",
+        explanation: "Measuring which slit the electron passes through forces it to have a definite path, collapsing its superposition. Without superposition across both paths, there is no interference — the pattern reverts to two clumps, just like bullets.",
+        explanation_ar: "يُجبر قياس الشق الذي مر منه الإلكترون على امتلاك مسار محدد، مما ينهار تراكبه. بدون تراكب عبر كلا المسارين، لا يوجد تداخل — يعود النمط إلى كتلتين، تماماً كالرصاص.",
+      },
+      {
+        question: "What does the double-slit experiment demonstrate about quantum particles before they are measured?",
+        question_ar: "ماذا تُظهر تجربة الشق المزدوج عن الجسيمات الكمومية قبل قياسها؟",
+        options: ["They always travel in straight lines", "They exist in superposition — occupying multiple states simultaneously", "They are invisible to detectors", "They move faster than light"],
+        options_ar: ["تتحرك دائماً في خطوط مستقيمة", "توجد في تراكب — محتلة حالات متعددة في آنٍ واحد", "لا يمكن للكواشف رصدها", "تتحرك أسرع من الضوء"],
+        correctIndex: 1,
+        explanation: "The experiment shows that quantum particles exist in superposition before measurement — an electron genuinely occupies multiple paths at once. This is not a matter of ignorance; the particle has no single definite path until it is observed.",
+        explanation_ar: "تُظهر التجربة أن الجسيمات الكمومية توجد في تراكب قبل القياس — إلكترون يحتل فعلاً مسارات متعددة في آنٍ واحد. هذا ليس مسألة جهل؛ الجسيم ليس له مسار واحد محدد حتى يُرصد.",
+      },
+      {
+        question: "How is a qubit similar to an electron in the double-slit experiment?",
+        question_ar: "كيف يشبه الكيوبت الإلكترون في تجربة الشق المزدوج؟",
+        options: ["Both can only be in one state at a time", "Both exist in superposition until measured, then collapse to a definite value", "Both travel through physical slits", "Both are unaffected by measurement"],
+        options_ar: ["كلاهما يمكنه الوجود في حالة واحدة فقط في كل مرة", "كلاهما يوجد في تراكب حتى القياس، ثم ينهار إلى قيمة محددة", "كلاهما يسافر عبر شقوق فيزيائية", "كلاهما غير متأثر بالقياس"],
+        correctIndex: 1,
+        explanation: "A qubit, like an electron before measurement, exists in a superposition of 0 and 1 simultaneously. The moment it is measured, it collapses to a definite 0 or 1 — the same physics as wavefunction collapse in the double-slit experiment.",
+        explanation_ar: "الكيوبت، مثل الإلكترون قبل القياس، يوجد في تراكب من 0 و1 في آنٍ واحد. في لحظة قياسه، ينهار إلى 0 أو 1 محدد — نفس فيزياء انهيار دالة الموجة في تجربة الشق المزدوج.",
       },
     ],
   },
