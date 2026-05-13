@@ -44,12 +44,12 @@ export interface LessonModule {
 
 export const LESSONS: LessonModule[] = [
   {
-    id: "qubits-intro",
-    title: "Qubits",
-    title_ar: "الكيوبتات",
-    description: "What is a qubit? How does it differ from a classical bit, and how do we visualize quantum states?",
-    description_ar: "ما هو الكيوبت؟ كيف يختلف عن البت الكلاسيكي، وكيف نُصوِّر الحالات الكمومية؟",
-    topics: ["Superposition", "Bloch Sphere", "State vectors", "Measurement"],
+    id: "double-slit-experiment",
+    title: "The Double-Slit Experiment",
+    title_ar: "تجربة الشق المزدوج",
+    description: "What is the double-slit experiment and what does it have to tell us about reality and what our world is made of?",
+    description_ar: "ما هي تجربة الشق المزدوج، وماذا تخبرنا عن الواقع ومما يتكون عالمنا؟",
+    topics: ["Quantum Mechanics", "Superposition", "Measurement", "Wave-Particle Duality"],
     topics_ar: ["التراكب الكمومي", "كرة بلوخ", "متجهات الحالة", "القياس"],
     difficulty: "Beginner",
     estimatedMinutes: 20,
