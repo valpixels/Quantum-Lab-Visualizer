@@ -1705,3 +1705,29 @@ You have now seen the entire stack.`,
     ],
   },
 ];
+
+export const TOTAL_DAYS = LESSONS.length;
+
+export function getLessonById(id: string): LessonModule | undefined {
+  return LESSONS.find((l) => l.id === id);
+}
+
+const STORAGE_KEY = "quantum_program_start";
+
+export function getProgramStartDate(): string | null {
+  return localStorage.getItem(STORAGE_KEY);
+}
+
+export function setProgramStartDate(): string {
+  const date = new Date().toISOString();
+  localStorage.setItem(STORAGE_KEY, date);
+  return date;
+}
+
+export function getCurrentDay(startDateISO: string): number {
+  const start = new Date(startDateISO);
+  const now = new Date();
+  const diffMs = now.getTime() - start.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+  return Math.min(Math.max(diffDays + 1, 1), TOTAL_DAYS);
+}
