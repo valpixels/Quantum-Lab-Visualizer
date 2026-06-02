@@ -292,7 +292,7 @@ export default function CircuitPage() {
       </div>
 
       {/* Right panel */}
-      <div className="w-52 shrink-0 flex flex-col" style={{ background: "#fce4e4", borderInlineStart: "2px solid #f0b8b8" }}>
+      <div className="w-52 shrink-0 flex flex-col overflow-y-auto" style={{ background: "#fce4e4", borderInlineStart: "2px solid #f0b8b8" }}>
         {/* Gate palette */}
         <div className="p-3 shrink-0">
           <p className="font-black text-sm mb-2" style={{ color: "#1a0f6e" }}>{t(language, "gates")}</p>
@@ -335,8 +335,8 @@ export default function CircuitPage() {
         </div>
 
         {/* QASM Editor — always LTR, always mono, regardless of app language */}
-        <div className="flex-1 flex flex-col min-h-0 p-3" dir="ltr" style={{ borderTop: "2px solid #f0b8b8" }}>
-          <p className="font-black text-xs mb-2 shrink-0" style={{ color: "#1a0f6e" }}>{t(language, "editor")}</p>
+        <div className="shrink-0 p-3" dir="ltr" style={{ borderTop: "2px solid #f0b8b8" }}>
+          <p className="font-black text-xs mb-2" style={{ color: "#1a0f6e" }}>{t(language, "editor")}</p>
           <div className="rounded-xl p-3 text-xs overflow-auto"
             style={{ background: "#1a0f6e", color: "#a8d8f5", maxHeight: "160px", fontFamily: "'JetBrains Mono', 'Fira Mono', Menlo, monospace" }}>
             <pre className="whitespace-pre-wrap" style={{ fontFamily: "inherit" }}>{qasm}</pre>
@@ -345,7 +345,7 @@ export default function CircuitPage() {
 
         {/* Explanation panel */}
         {activeExample && EXAMPLE_EXPLANATIONS[activeExample] && (
-          <div className="shrink-0 p-3 overflow-y-auto" style={{ borderTop: "2px solid #f0b8b8", maxHeight: "260px" }} dir={isRTL ? "rtl" : "ltr"}>
+          <div className="shrink-0 p-3" style={{ borderTop: "2px solid #f0b8b8" }} dir={isRTL ? "rtl" : "ltr"}>
             <p className="font-black text-xs mb-2 uppercase tracking-wider" style={{ color: "#7c6fcd" }}>
               {language === "en" ? "How it works" : "كيف يعمل"}
             </p>
