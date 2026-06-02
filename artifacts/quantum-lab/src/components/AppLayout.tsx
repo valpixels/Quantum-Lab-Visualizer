@@ -4,10 +4,11 @@ import { t } from "@/lib/i18n";
 import Dashboard from "@/pages/Dashboard";
 import LessonsPage from "@/pages/LessonsPage";
 import ExperimentsPage, { SimId } from "@/pages/ExperimentsPage";
+import CircuitPage from "@/pages/CircuitPage";
 import SurveyPage from "@/pages/SurveyPage";
 import { TOTAL_DAYS } from "@/lib/lessons";
 
-type View = "home" | "lessons" | "experiments" | "survey";
+type View = "home" | "lessons" | "experiments" | "circuit";
 
 const HomeIcon = () => (
   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -28,6 +29,16 @@ const ExperimentsIcon = () => (
     <circle cx="10" cy="15" r="1" fill="currentColor" stroke="none" opacity="0.6" />
     <circle cx="14" cy="17" r="0.8" fill="currentColor" stroke="none" opacity="0.6" />
     <circle cx="12" cy="13" r="0.7" fill="currentColor" stroke="none" opacity="0.4" />
+  </svg>
+);
+const CircuitIcon = () => (
+  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <line x1="2" y1="8" x2="22" y2="8" />
+    <line x1="2" y1="12" x2="22" y2="12" />
+    <line x1="2" y1="16" x2="22" y2="16" />
+    <rect x="7" y="6" width="3" height="4" rx="1" fill="currentColor" stroke="none" opacity="0.7" />
+    <rect x="13" y="10" width="3" height="4" rx="1" fill="currentColor" stroke="none" opacity="0.7" />
+    <rect x="9" y="14" width="3" height="4" rx="1" fill="currentColor" stroke="none" opacity="0.7" />
   </svg>
 );
 const MegaphoneIcon = () => (
@@ -123,12 +134,11 @@ export default function AppLayout() {
   const [broadcastOpen, setBroadcastOpen] = useState(false);
 
   const displayView: View = (() => {
-    if (isTeacher) {
-      if (teacherState.activeView === "experiments") return "experiments";
-      return localView;
-    }
+    // Teacher always follows their own localView — WebSocket keeps students in sync separately
+    if (isTeacher) return localView;
     if (synced) {
       if (teacherState.activeView === "experiments") return "experiments";
+      if (teacherState.activeView === "circuit") return "circuit";
       if (teacherState.currentLessonId) return "lessons";
       return "home";
     }
@@ -139,16 +149,18 @@ export default function AppLayout() {
 
   const handleNavigate = (view: View | "lessons" | "experiments", lessonId?: string, sim?: SimId) => {
     const v = view as View;
+    // Always push teacher state so synced students follow
     if (isTeacher) {
-      if (v === "experiments") updateTeacherState({ activeView: "experiments" });
-      else if (v === "lessons" || lessonId) updateTeacherState({ activeView: "lessons" });
+      if (v === "circuit") updateTeacherState({ activeView: "circuit" });
+      else if (v === "experiments") updateTeacherState({ activeView: "experiments" });
+      else updateTeacherState({ activeView: "lessons" });
     }
-    if (sim) setExperimentSim(sim);
+    if (sim) setExperimentSim(sim as SimId);
     if (lessonId) {
       setLocalLessonId(lessonId);
       setLocalView("lessons");
     } else {
-      setLocalView(v === "home" ? "home" : v);
+      setLocalView(v);
     }
   };
 
@@ -159,6 +171,7 @@ export default function AppLayout() {
     { id: "home", icon: <HomeIcon />, label: language === "ar" ? "الرئيسية" : "Home" },
     { id: "lessons", icon: <LessonsIcon />, label: t(language, "lessons") },
     { id: "experiments", icon: <ExperimentsIcon />, label: language === "ar" ? "التجارب" : "Experiments" },
+    { id: "circuit", icon: <CircuitIcon />, label: t(language, "circuitLab") },
   ];
 
   return (
@@ -183,7 +196,7 @@ export default function AppLayout() {
         <nav className="flex items-center gap-0.5">
           {navTabs.map((tab) => {
             const isActive = displayView === tab.id;
-            const disabled = !isTeacher && synced && (tab.id === "experiments" || tab.id === "lessons");
+            const disabled = !isTeacher && synced && (tab.id === "experiments" || tab.id === "circuit" || tab.id === "lessons");
             return (
               <button
                 key={tab.id}
@@ -331,6 +344,8 @@ export default function AppLayout() {
           <LessonsPage initialLessonId={localLessonId} onNavigate={handleNavigate} />
         ) : displayView === "experiments" ? (
           <ExperimentsPage defaultSim={experimentSim} />
+        ) : displayView === "circuit" ? (
+          <CircuitPage />
         ) : (
           <Dashboard onNavigate={handleNavigate} />
         )}

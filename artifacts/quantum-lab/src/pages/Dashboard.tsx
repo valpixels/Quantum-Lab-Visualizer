@@ -151,7 +151,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
       {/* Lab cards */}
       <div className="grid grid-cols-2 gap-4">
         <button
-          onClick={() => onNavigate("experiments", undefined, "circuit")}
+          onClick={() => onNavigate("circuit")}
           className="p-5 rounded-2xl text-start transition-all hover:scale-105"
           style={{ background: "#c8eaf8", border: "2px solid #a8d8f5" }}
         >
@@ -173,22 +173,22 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
         </button>
 
         <button
-          onClick={() => onNavigate("experiments", undefined, "bloch")}
+          onClick={() => onNavigate("experiments")}
           className="p-5 rounded-2xl text-start transition-all hover:scale-105"
           style={{ background: "#ddd4f8", border: "2px solid #c5b8f5" }}
         >
           <div className="mb-2">
-            <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" style={{ color: "#1a0f6e" }}>
-              <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" />
-              <ellipse cx="12" cy="12" rx="9" ry="3.5" stroke="currentColor" strokeWidth="1.2" opacity="0.6" transform="rotate(45 12 12)" />
-              <circle cx="12" cy="12" r="2" fill="currentColor" />
+            <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ color: "#1a0f6e" }}>
+              <path d="M9 3h6M9 3v6L5 19a1 1 0 001 1h12a1 1 0 001-1L15 9V3M9 3h6" />
+              <circle cx="10" cy="15" r="1" fill="currentColor" stroke="none" opacity="0.7" />
+              <circle cx="14" cy="17" r="0.9" fill="currentColor" stroke="none" opacity="0.7" />
             </svg>
           </div>
           <div className="text-lg font-black" style={{ color: "#1a0f6e" }}>
-            {t(language, "blochSphere")}
+            {language === "ar" ? "التجارب" : "Experiments"}
           </div>
           <div className="text-xs mt-1" style={{ color: "#6b3abf" }}>
-            {t(language, "blochSphereDesc")}
+            {language === "ar" ? "محاكاة تفاعلية للفيزياء الكمية" : "Double-Slit · Bell · BB84 · Bloch"}
           </div>
         </button>
       </div>

@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { useApp } from "@/context/AppContext";
-import { CircuitGate } from "@/lib/websocket";
 import BlochSphere from "@/components/BlochSphere";
-import QuantumCircuit from "@/components/QuantumCircuit";
 import DoubleSlitSim from "@/pages/sims/DoubleSlitSim";
 import BellSim from "@/pages/sims/BellSim";
 import BB84Sim from "@/pages/sims/BB84Sim";
@@ -18,7 +16,6 @@ const SIMS: { id: SimId; icon: string; label: string; label_ar: string; lesson: 
   { id: "bell", icon: "🔔", label: "Bell Inequality", label_ar: "متراجحة بيل", lesson: "Lesson 2", lesson_ar: "درس 2" },
   { id: "bb84", icon: "🔑", label: "BB84 Protocol", label_ar: "بروتوكول BB84", lesson: "Lesson 7", lesson_ar: "درس 7" },
   { id: "bloch", icon: "🌐", label: "Bloch Sphere", label_ar: "كرة بلوخ", lesson: "Qubits", lesson_ar: "الكيوبتات" },
-  { id: "circuit", icon: "⚡", label: "Circuit Lab", label_ar: "مختبر الدوائر", lesson: "Gates", lesson_ar: "البوابات" },
 ];
 
 const PRESET_STATES = [
@@ -127,25 +124,6 @@ function BlochPanel({ language }: { language: string }) {
   );
 }
 
-function CircuitPanel({ language }: { language: string }) {
-  const en = language === "en";
-  const [gates, setGates] = useState<CircuitGate[]>([]);
-  return (
-    <div className="flex flex-col gap-3">
-      <div>
-        <h3 className="font-black text-lg mb-1" style={{ color: "#1a0f6e" }}>
-          {en ? "Quantum Circuit Lab" : "مختبر الدوائر الكمية"}
-        </h3>
-        <p className="text-xs" style={{ color: "#7c6fcd" }}>
-          {en ? "Build circuits by dragging gates onto qubit wires. Generates QASM code automatically." : "ابنِ دوائر بسحب البوابات على أسلاك الكيوبت. يُنشئ كود QASM تلقائياً."}
-        </p>
-      </div>
-      <div className="flex-1 min-h-0" style={{ minHeight: 400 }}>
-        <QuantumCircuit gates={gates} editable onChange={setGates} />
-      </div>
-    </div>
-  );
-}
 
 export default function ExperimentsPage({ defaultSim = "double-slit" }: ExperimentsPageProps) {
   const { language } = useApp();
@@ -196,7 +174,6 @@ export default function ExperimentsPage({ defaultSim = "double-slit" }: Experime
         {activeSim === "bell" && <BellSim language={language} />}
         {activeSim === "bb84" && <BB84Sim language={language} />}
         {activeSim === "bloch" && <BlochPanel language={language} />}
-        {activeSim === "circuit" && <CircuitPanel language={language} />}
       </div>
     </div>
   );
