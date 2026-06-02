@@ -2,10 +2,10 @@ import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 import { LESSONS, TOTAL_DAYS } from "@/lib/lessons";
 
-type View = "lessons" | "bloch" | "circuit";
+type View = "lessons" | "experiments";
 
 interface DashboardProps {
-  onNavigate: (view: View, lessonId?: string) => void;
+  onNavigate: (view: View | string, lessonId?: string, sim?: string) => void;
 }
 
 const lessonColors = [
@@ -151,7 +151,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
       {/* Lab cards */}
       <div className="grid grid-cols-2 gap-4">
         <button
-          onClick={() => onNavigate("circuit")}
+          onClick={() => onNavigate("experiments", undefined, "circuit")}
           className="p-5 rounded-2xl text-start transition-all hover:scale-105"
           style={{ background: "#c8eaf8", border: "2px solid #a8d8f5" }}
         >
@@ -173,7 +173,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
         </button>
 
         <button
-          onClick={() => onNavigate("bloch")}
+          onClick={() => onNavigate("experiments", undefined, "bloch")}
           className="p-5 rounded-2xl text-start transition-all hover:scale-105"
           style={{ background: "#ddd4f8", border: "2px solid #c5b8f5" }}
         >

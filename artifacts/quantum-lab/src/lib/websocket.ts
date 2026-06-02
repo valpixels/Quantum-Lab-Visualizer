@@ -23,7 +23,7 @@ export interface TeacherState {
   currentLessonId: string | null;
   blochState: BlochState;
   circuitGates: CircuitGate[];
-  activeView: "lessons" | "bloch" | "circuit";
+  activeView: "lessons" | "bloch" | "circuit" | "experiments";
 }
 
 export interface WSMessage {

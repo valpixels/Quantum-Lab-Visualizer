@@ -8,8 +8,14 @@ type SubView = "content" | "quiz" | "faq";
 
 interface LessonsPageProps {
   initialLessonId?: string;
-  onNavigate?: (view: "lessons" | "bloch" | "circuit") => void;
+  onNavigate?: (view: "lessons" | "experiments", lessonId?: string, sim?: string) => void;
 }
+
+const LESSON_SIMS: Record<string, { sim: string; icon: string; label_en: string; label_ar: string }> = {
+  "double-slit-experiment": { sim: "double-slit", icon: "🌊", label_en: "Try the Double-Slit Simulation", label_ar: "جرّب محاكاة الشق المزدوج" },
+  "bells-theorem": { sim: "bell", icon: "🔔", label_en: "Try the Bell Inequality Visualizer", label_ar: "جرّب مُصوِّر متراجحة بيل" },
+  "bb84-cryptography": { sim: "bb84", icon: "🔑", label_en: "Try the BB84 Protocol Simulator", label_ar: "جرّب محاكي بروتوكول BB84" },
+};
 
 function QuizView({ lesson }: { lesson: LessonModule }) {
   const { language } = useApp();
@@ -224,7 +230,7 @@ function PresentationView({ lesson, onClose }: { lesson: LessonModule; onClose: 
   );
 }
 
-export default function LessonsPage({ initialLessonId, onNavigate: _onNavigate }: LessonsPageProps) {
+export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPageProps) {
   const { language, role, teacherState, updateTeacherState, selfTeachingMode, programStartDate, currentDay } = useApp();
   const isRTL = language === "ar";
   const isTeacher = role === "teacher";
@@ -457,6 +463,33 @@ export default function LessonsPage({ initialLessonId, onNavigate: _onNavigate }
                       })}
                     </div>
                   )}
+
+                  {/* Experiment CTA */}
+                  {(() => {
+                    const simInfo = LESSON_SIMS[lesson.id];
+                    if (!simInfo || !onNavigate) return null;
+                    return (
+                      <div className="mt-5 flex items-center gap-3 p-3 rounded-2xl"
+                        style={{ background: "#e0e7ff", border: "2px solid #c5b8f5" }}>
+                        <span className="text-2xl shrink-0">{simInfo.icon}</span>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-black" style={{ color: "#1a0f6e" }}>
+                            {language === "en" ? "Interactive Experiment" : "تجربة تفاعلية"}
+                          </p>
+                          <p className="text-xs" style={{ color: "#6d28d9" }}>
+                            {language === "en" ? "See the physics in action — runs offline." : "شاهد الفيزياء في العمل — يعمل بدون إنترنت."}
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => onNavigate("experiments", undefined, simInfo.sim)}
+                          className="shrink-0 px-4 py-2 rounded-xl text-xs font-black transition-all"
+                          style={{ background: "#1a0f6e", color: "white" }}
+                        >
+                          {language === "en" ? simInfo.label_en : simInfo.label_ar}
+                        </button>
+                      </div>
+                    );
+                  })()}
 
                   {/* Nav buttons */}
                   <div className="flex justify-between mt-6">
