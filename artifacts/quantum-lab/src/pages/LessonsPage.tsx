@@ -8,13 +8,14 @@ type SubView = "content" | "quiz" | "faq";
 
 interface LessonsPageProps {
   initialLessonId?: string;
-  onNavigate?: (view: "lessons" | "experiments", lessonId?: string, sim?: string) => void;
+  onNavigate?: (view: "lessons" | "experiments" | "circuit", lessonId?: string, sim?: string) => void;
 }
 
-const LESSON_SIMS: Record<string, { sim: string; icon: string; label_en: string; label_ar: string }> = {
-  "double-slit-experiment": { sim: "double-slit", icon: "🌊", label_en: "Try the Double-Slit Simulation", label_ar: "جرّب محاكاة الشق المزدوج" },
-  "bells-theorem": { sim: "bell", icon: "🔔", label_en: "Try the Bell Inequality Visualizer", label_ar: "جرّب مُصوِّر متراجحة بيل" },
-  "bb84-cryptography": { sim: "bb84", icon: "🔑", label_en: "Try the BB84 Protocol Simulator", label_ar: "جرّب محاكي بروتوكول BB84" },
+const LESSON_SIMS: Record<string, { sim?: string; icon: string; label_en: string; label_ar: string; view: "experiments" | "circuit" }> = {
+  "double-slit-experiment": { view: "experiments", sim: "double-slit", icon: "🌊", label_en: "Try the Double-Slit Simulation", label_ar: "جرّب محاكاة الشق المزدوج" },
+  "bells-theorem": { view: "experiments", sim: "bell", icon: "🔔", label_en: "Try the Bell Inequality Visualizer", label_ar: "جرّب مُصوِّر متراجحة بيل" },
+  "bb84-cryptography": { view: "experiments", sim: "bb84", icon: "🔑", label_en: "Try the BB84 Protocol Simulator", label_ar: "جرّب محاكي بروتوكول BB84" },
+  "quantum-gates": { view: "circuit", icon: "⚡", label_en: "Open Circuit Lab", label_ar: "افتح مختبر الدوائر" },
 };
 
 function QuizView({ lesson }: { lesson: LessonModule }) {
@@ -231,7 +232,7 @@ function PresentationView({ lesson, onClose }: { lesson: LessonModule; onClose: 
 }
 
 export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPageProps) {
-  const { language, role, teacherState, updateTeacherState, selfTeachingMode, programStartDate, currentDay } = useApp();
+  const { language, role, teacherState, updateTeacherState, selfTeachingMode, programStartDate, currentDay, synced } = useApp();
   const isRTL = language === "ar";
   const isTeacher = role === "teacher";
 
@@ -240,8 +241,13 @@ export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPage
   const [sectionIdx, setSectionIdx] = useState(0);
   const [blochTheta, setBlochTheta] = useState(0);
   const [blochPhi, setBlochPhi] = useState(0);
+  // Local lesson selection — lets unsynced students/teachers pick their own lesson
+  const [localSelectedLessonId, setLocalSelectedLessonId] = useState<string | null>(initialLessonId ?? null);
 
-  const activeLessonId = teacherState.currentLessonId ?? initialLessonId;
+  // Synced students follow the teacher; everyone else uses their own local selection
+  const activeLessonId = (synced && !isTeacher)
+    ? teacherState.currentLessonId
+    : (localSelectedLessonId ?? teacherState.currentLessonId);
   const lesson = activeLessonId ? getLessonById(activeLessonId) : null;
 
   // Reset Bloch sphere to the section's default state whenever the section changes
@@ -261,12 +267,14 @@ export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPage
   const handleSelectLesson = (id: string, dayIndex: number) => {
     if (!canAccessLesson(dayIndex)) return;
     if (isTeacher) updateTeacherState({ currentLessonId: id, activeView: "lessons" });
+    setLocalSelectedLessonId(id);
     setSubView("content");
     setSectionIdx(0);
   };
 
   const handleBack = () => {
     if (isTeacher) updateTeacherState({ currentLessonId: null });
+    setLocalSelectedLessonId(null);
     setSubView("content");
   };
 
@@ -481,7 +489,9 @@ export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPage
                           </p>
                         </div>
                         <button
-                          onClick={() => onNavigate("experiments", undefined, simInfo.sim)}
+                          onClick={() => simInfo.view === "circuit"
+                            ? onNavigate("circuit")
+                            : onNavigate("experiments", undefined, simInfo.sim)}
                           className="shrink-0 px-4 py-2 rounded-xl text-xs font-black transition-all"
                           style={{ background: "#1a0f6e", color: "white" }}
                         >

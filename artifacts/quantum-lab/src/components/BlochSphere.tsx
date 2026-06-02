@@ -31,8 +31,8 @@ export default function BlochSphere({
   useEffect(() => {
     if (!mountRef.current) return;
     const container = mountRef.current;
-    const width = container.clientWidth;
-    const height = container.clientHeight;
+    const width = container.clientWidth || 300;
+    const height = container.clientHeight || 300;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(window.devicePixelRatio);
@@ -189,11 +189,14 @@ export default function BlochSphere({
       if (!container || !sceneRef.current) return;
       const w = container.clientWidth;
       const h = container.clientHeight;
+      if (w === 0 || h === 0) return;
       sceneRef.current.camera.aspect = w / h;
       sceneRef.current.camera.updateProjectionMatrix();
       sceneRef.current.renderer.setSize(w, h);
     };
-    window.addEventListener("resize", handleResize);
+    // ResizeObserver catches both initial layout (fixes zero-size on mount) and window resizes
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(container);
 
     return () => {
       if (sceneRef.current) cancelAnimationFrame(sceneRef.current.animFrame);
@@ -202,7 +205,7 @@ export default function BlochSphere({
         window.removeEventListener("mousemove", handleMouseMove);
         window.removeEventListener("mouseup", handleMouseUp);
       }
-      window.removeEventListener("resize", handleResize);
+      ro.disconnect();
       renderer.dispose();
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);

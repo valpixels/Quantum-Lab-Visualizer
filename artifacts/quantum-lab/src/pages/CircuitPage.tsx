@@ -26,6 +26,39 @@ const EXAMPLES = [
   { label: "Grover Step", label_ar: "خطوة غروفر", gates: [{ id: "gr1", type: "H", qubit: 0, step: 0 }, { id: "gr2", type: "H", qubit: 1, step: 0 }, { id: "gr3", type: "Z", qubit: 0, step: 1 }, { id: "gr4", type: "CNOT", qubit: 1, step: 2 }, { id: "gr5", type: "H", qubit: 0, step: 3 }, { id: "gr6", type: "H", qubit: 1, step: 3 }, { id: "gr7", type: "M", qubit: 0, step: 4 }, { id: "gr8", type: "M", qubit: 1, step: 4 }] as CircuitGate[] },
 ];
 
+const EXAMPLE_EXPLANATIONS: Record<string, { en: string; ar: string; resultHint_en: string; resultHint_ar: string }> = {
+  "Bell State": {
+    en: "A Hadamard gate puts q[0] into equal superposition (|0⟩+|1⟩)/√2, then CNOT entangles q[1] with q[0]. The result is the Bell state Φ⁺ — the most basic form of quantum entanglement. Both qubits are individually random, but their measurements are always perfectly correlated.",
+    ar: "تضع بوابة هادامارد q[0] في تراكب متساوٍ (|0⟩+|1⟩)/√2، ثم تربط CNOT q[1] بـ q[0]. النتيجة هي حالة بيل Φ⁺ — الشكل الأساسي لالتشابك الكمي. كلا الكيوبتين عشوائيان بشكل منفرد، لكن قياساتهما دائماً متسقة تماماً.",
+    resultHint_en: "You should see roughly equal counts of '00000' and '10000' (q[0] and q[1] always match). Any other outcome is due to the simplified simulator.",
+    resultHint_ar: "يجب أن ترى أعداداً متساوية تقريباً من '00000' و'10000' (q[0] وq[1] دائماً متطابقان). أي نتيجة أخرى تعود إلى المحاكي المبسط.",
+  },
+  "GHZ": {
+    en: "GHZ (Greenberger–Horne–Zeilinger) extends entanglement to three qubits. H on q[0] creates superposition, then two CNOTs propagate it to q[1] and q[2]. All three qubits become locked together: they will always all be 0 or all be 1, never mixed.",
+    ar: "GHZ يمتد التشابك إلى ثلاثة كيوبتات. تُنشئ H على q[0] تراكباً، ثم تنشر CNOT-تان ذلك إلى q[1] وq[2]. تصبح الثلاثة كيوبتات مرتبطة معاً: ستكون دائماً كلها 0 أو كلها 1، ولا تختلط أبداً.",
+    resultHint_en: "Expect roughly 50% '00000' and 50% '00100' (qubits 0, 1, 2 always agree). GHZ states are used in quantum error correction and multiparty cryptography.",
+    resultHint_ar: "توقع حوالي 50% '00000' و50% '00100' (الكيوبتان 0 و1 و2 دائماً متفقان). تُستخدم حالات GHZ في تصحيح الأخطاء الكمية والتشفير متعدد الأطراف.",
+  },
+  "QFT 2Q": {
+    en: "A 2-qubit Quantum Fourier Transform — the quantum analogue of the classical FFT. H and S gates create phase relationships between basis states, and SWAP reorders the output register. QFT is a core subroutine in Shor's factoring algorithm and quantum phase estimation.",
+    ar: "تحويل فورييه الكمي لكيوبتين — النظير الكمي لـ FFT الكلاسيكي. تُنشئ بوابات H وS علاقات الطور بين الحالات الأساسية، وتُعيد SWAP ترتيب سجل الإخراج. QFT هي روتين أساسي في خوارزمية شور للتحليل إلى عوامل وتقدير الطور الكمي.",
+    resultHint_en: "Results appear spread across multiple states — that's the Fourier transform distributing amplitude across frequency components. In a real quantum computer this interference pattern encodes the answer.",
+    resultHint_ar: "تظهر النتائج موزعة عبر حالات متعددة — هذا هو تحويل فورييه يوزع السعة عبر مكونات التردد. في حاسوب كمي حقيقي يُشفّر هذا النمط التداخلي الإجابة.",
+  },
+  "Superposition": {
+    en: "Applying H to every qubit simultaneously puts all 5 qubits into equal superposition. The system now exists in all 2⁵ = 32 possible states at once, each with equal probability 1/32. This is the starting point for many quantum algorithms — it creates a uniform distribution over all inputs in a single step.",
+    ar: "تطبيق H على كل كيوبت في آنٍ واحد يضع جميع الكيوبتات الخمسة في تراكب متساوٍ. الآن يوجد النظام في جميع الحالات الـ 2⁵ = 32 المحتملة في آنٍ واحد، كل منها باحتمالية متساوية 1/32. هذه هي نقطة البداية للعديد من الخوارزميات الكمية.",
+    resultHint_en: "You should see results spread uniformly across many 5-bit strings — each appearing roughly 3% of the time (1024/32 ≈ 32 shots per state). This is quantum parallelism made visible.",
+    resultHint_ar: "يجب أن ترى نتائج موزعة بشكل منتظم عبر سلاسل 5 بت — كل منها يظهر حوالي 3% من الوقت (1024/32 ≈ 32 لقطة لكل حالة). هذا هو التوازي الكمي مرئياً.",
+  },
+  "Grover Step": {
+    en: "One iteration of Grover's search algorithm. H gates create superposition over all inputs, Z marks a target state with a phase flip, CNOT entangles the qubits, and a second round of H gates performs the 'diffusion' step that amplifies the marked state's probability. Repeated iterations converge on the answer in O(√N) steps instead of O(N).",
+    ar: "تكرار واحد من خوارزمية بحث غروفر. تُنشئ بوابات H تراكباً على جميع المدخلات، وتُعلّم Z حالة مستهدفة بانعكاس الطور، وتُشابك CNOT الكيوبتات، وتُجري جولة ثانية من بوابات H خطوة 'الانتشار' التي تُضخّم احتمالية الحالة المُعلَّمة. التكرارات المتكررة تتقارب نحو الإجابة في O(√N) خطوات بدلاً من O(N).",
+    resultHint_en: "After just one Grover step, the marked states ('00' and '01' on qubits 0-1) should appear more often than random chance. More iterations would amplify this further until the answer dominates.",
+    resultHint_ar: "بعد خطوة غروفر الواحدة فقط، يجب أن تظهر الحالات المُعلَّمة ('00' و'01' على الكيوبتين 0-1) بتكرار أكثر من الصدفة العشوائية. مزيد من التكرارات سيُضخّم ذلك أكثر حتى تسود الإجابة.",
+  },
+};
+
 function generateQASM(gates: CircuitGate[]): string {
   const lines = [`OPENQASM 2.0;`, `include "qelib1.inc";`, `qreg q[${NUM_QUBITS}];`, `creg c[${NUM_QUBITS}];`];
   const sorted = [...gates].sort((a, b) => a.step - b.step || a.qubit - b.qubit);
@@ -53,6 +86,7 @@ export default function CircuitPage() {
   const [selectedGate, setSelectedGate] = useState<string>("H");
   const [runResult, setRunResult] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState<{ q: number; s: number } | null>(null);
+  const [activeExample, setActiveExample] = useState<string | null>(null);
   const dragGateTypeRef = useRef<string>("H");
 
   const gates: CircuitGate[] = isTeacher ? teacherState.circuitGates : synced ? teacherState.circuitGates : localGates;
@@ -64,6 +98,16 @@ export default function CircuitPage() {
     if (isTeacher) updateTeacherState({ circuitGates: next });
     else setLocalGates(next);
     setRunResult(null);
+  };
+
+  const loadExample = (ex: typeof EXAMPLES[0]) => {
+    setGates(ex.gates);
+    setActiveExample(ex.label);
+  };
+
+  const clearCircuit = () => {
+    setGates([]);
+    setActiveExample(null);
   };
 
   const handleCellClick = (q: number, s: number) => {
@@ -152,7 +196,7 @@ export default function CircuitPage() {
                 <button onClick={handleRun} className="px-3 py-1 rounded-lg text-xs font-black" style={{ background: "#1a0f6e", color: "white" }}>
                   {t(language, "runCircuit")}
                 </button>
-                <button onClick={() => setGates([])} className="px-3 py-1 rounded-lg text-xs font-bold" style={{ background: "#fce4e4", color: "#1a0f6e" }}>
+                <button onClick={clearCircuit} className="px-3 py-1 rounded-lg text-xs font-bold" style={{ background: "#fce4e4", color: "#1a0f6e" }}>
                   {t(language, "clearCircuit")}
                 </button>
               </>
@@ -274,9 +318,14 @@ export default function CircuitPage() {
               <p className="text-xs font-bold mb-2" style={{ color: "#7c6fcd" }}>{t(language, "exampleCircuits")}</p>
               <div className="space-y-1">
                 {EXAMPLES.map((ex) => (
-                  <button key={ex.label} onClick={() => setGates(ex.gates)}
-                    className="w-full px-2 py-1.5 rounded-lg text-xs font-bold transition-all bg-white"
-                    style={{ color: "#1a0f6e", border: "2px solid #c5b8f5", textAlign: isRTL ? "right" : "left" }}>
+                  <button key={ex.label} onClick={() => loadExample(ex)}
+                    className="w-full px-2 py-1.5 rounded-lg text-xs font-bold transition-all"
+                    style={{
+                      color: activeExample === ex.label ? "white" : "#1a0f6e",
+                      background: activeExample === ex.label ? "#1a0f6e" : "white",
+                      border: `2px solid ${activeExample === ex.label ? "#1a0f6e" : "#c5b8f5"}`,
+                      textAlign: isRTL ? "right" : "left",
+                    }}>
                     {language === "ar" ? ex.label_ar : ex.label}
                   </button>
                 ))}
@@ -288,11 +337,38 @@ export default function CircuitPage() {
         {/* QASM Editor — always LTR, always mono, regardless of app language */}
         <div className="flex-1 flex flex-col min-h-0 p-3" dir="ltr" style={{ borderTop: "2px solid #f0b8b8" }}>
           <p className="font-black text-xs mb-2 shrink-0" style={{ color: "#1a0f6e" }}>{t(language, "editor")}</p>
-          <div className="flex-1 rounded-xl p-3 text-xs overflow-auto"
-            style={{ background: "#1a0f6e", color: "#a8d8f5", minHeight: "120px", fontFamily: "'JetBrains Mono', 'Fira Mono', Menlo, monospace" }}>
+          <div className="rounded-xl p-3 text-xs overflow-auto"
+            style={{ background: "#1a0f6e", color: "#a8d8f5", maxHeight: "160px", fontFamily: "'JetBrains Mono', 'Fira Mono', Menlo, monospace" }}>
             <pre className="whitespace-pre-wrap" style={{ fontFamily: "inherit" }}>{qasm}</pre>
           </div>
         </div>
+
+        {/* Explanation panel */}
+        {activeExample && EXAMPLE_EXPLANATIONS[activeExample] && (
+          <div className="shrink-0 p-3 overflow-y-auto" style={{ borderTop: "2px solid #f0b8b8", maxHeight: "260px" }} dir={isRTL ? "rtl" : "ltr"}>
+            <p className="font-black text-xs mb-2 uppercase tracking-wider" style={{ color: "#7c6fcd" }}>
+              {language === "en" ? "How it works" : "كيف يعمل"}
+            </p>
+            <p className="text-xs leading-relaxed mb-3" style={{ color: "#1a0f6e" }}>
+              {language === "ar" ? EXAMPLE_EXPLANATIONS[activeExample].ar : EXAMPLE_EXPLANATIONS[activeExample].en}
+            </p>
+            {runResult && (
+              <>
+                <p className="font-black text-xs mb-1 uppercase tracking-wider" style={{ color: "#059669" }}>
+                  {language === "en" ? "Reading your results" : "قراءة نتائجك"}
+                </p>
+                <p className="text-xs leading-relaxed" style={{ color: "#065f46" }}>
+                  {language === "ar" ? EXAMPLE_EXPLANATIONS[activeExample].resultHint_ar : EXAMPLE_EXPLANATIONS[activeExample].resultHint_en}
+                </p>
+              </>
+            )}
+            {!runResult && (
+              <p className="text-xs italic" style={{ color: "#9b8abf" }}>
+                {language === "en" ? "Press Run to simulate 1024 shots and see an explanation of the output." : "اضغط تشغيل لمحاكاة 1024 لقطة ورؤية شرح للإخراج."}
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
