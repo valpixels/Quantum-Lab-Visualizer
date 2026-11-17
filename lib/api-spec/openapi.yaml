@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: classroom-learning
+    description: Classroom assessments, feedback, and polls
 paths:
   /healthz:
     get:
@@ -24,7 +26,217 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /classrooms/{sessionCode}/quiz-results:
+    post:
+      operationId: submitQuizResult
+      tags: [classroom-learning]
+      summary: Save a student's quiz result
+      parameters:
+        - $ref: "#/components/parameters/SessionCode"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizResultInput"
+      responses:
+        "201":
+          description: Quiz result saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizScore"
+        "400":
+          description: Invalid quiz result
+        "403":
+          description: Student is not connected to this classroom
+  /classrooms/{sessionCode}/surveys:
+    post:
+      operationId: submitSurveyResponse
+      tags: [classroom-learning]
+      summary: Save a student's survey response
+      parameters:
+        - $ref: "#/components/parameters/SessionCode"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SurveyResponseInput"
+      responses:
+        "201":
+          description: Survey response saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentSurvey"
+        "400":
+          description: Invalid survey response
+        "403":
+          description: Student is not connected to this classroom
+  /classrooms/{sessionCode}/assessments/me:
+    get:
+      operationId: getMyClassroomAssessments
+      tags: [classroom-learning]
+      summary: Get the current student's saved results
+      parameters:
+        - $ref: "#/components/parameters/SessionCode"
+        - name: participantId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Saved quiz results and survey response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MyAssessmentsResponse"
+        "400":
+          description: Invalid request
+        "403":
+          description: Student is not connected to this classroom
+  /classrooms/{sessionCode}/assessments/summary:
+    get:
+      operationId: getClassroomAssessmentSummary
+      tags: [classroom-learning]
+      summary: Get classroom assessment results
+      security:
+        - teacherSession: []
+      parameters:
+        - $ref: "#/components/parameters/SessionCode"
+      responses:
+        "200":
+          description: Quiz and survey summary for this classroom
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassroomAssessmentSummary"
+        "403":
+          description: Teacher access required
+  /classrooms/{sessionCode}/polls:
+    post:
+      operationId: createClassroomPoll
+      tags: [classroom-learning]
+      summary: Start a classroom poll
+      security:
+        - teacherSession: []
+      parameters:
+        - $ref: "#/components/parameters/SessionCode"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassroomPollInput"
+      responses:
+        "201":
+          description: Poll started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassroomPoll"
+        "400":
+          description: Invalid poll
+        "403":
+          description: Teacher access required
+  /classrooms/{sessionCode}/polls/active:
+    get:
+      operationId: getActiveClassroomPoll
+      tags: [classroom-learning]
+      summary: Get the active classroom poll
+      parameters:
+        - $ref: "#/components/parameters/SessionCode"
+        - name: participantId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Active poll and the current participant's response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActiveClassroomPoll"
+        "400":
+          description: Invalid request
+        "403":
+          description: Classroom membership required
+  /classrooms/{sessionCode}/polls/{pollId}/responses:
+    post:
+      operationId: submitClassroomPollResponse
+      tags: [classroom-learning]
+      summary: Save a student's poll response
+      parameters:
+        - $ref: "#/components/parameters/SessionCode"
+        - $ref: "#/components/parameters/PollId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassroomPollResponseInput"
+      responses:
+        "200":
+          description: Poll response saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassroomPollResponseReceipt"
+        "400":
+          description: Invalid poll response
+        "403":
+          description: Student is not connected to this classroom
+        "404":
+          description: Active poll not found
+  /classrooms/{sessionCode}/polls/{pollId}/results:
+    get:
+      operationId: getClassroomPollResults
+      tags: [classroom-learning]
+      summary: Get responses to a classroom poll
+      security:
+        - teacherSession: []
+      parameters:
+        - $ref: "#/components/parameters/SessionCode"
+        - $ref: "#/components/parameters/PollId"
+      responses:
+        "200":
+          description: Poll response totals and student responses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClassroomPollResults"
+        "403":
+          description: Teacher access required
+        "404":
+          description: Poll not found
 components:
+  securitySchemes:
+    teacherSession:
+      type: http
+      scheme: bearer
+      bearerFormat: Classroom session token
+  parameters:
+    SessionCode:
+      name: sessionCode
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 4
+        maxLength: 24
+        pattern: "^[A-Za-z0-9-]+$"
+    PollId:
+      name: pollId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
   schemas:
     HealthStatus:
       type: object
@@ -33,4 +245,283 @@ components:
           type: string
       required:
         - status
+    QuizResultInput:
+      type: object
+      required: [participantId, studentName, lessonId, score, total]
+      properties:
+        participantId:
+          type: string
+          format: uuid
+        studentName:
+          type: string
+          minLength: 1
+          maxLength: 32
+        lessonId:
+          type: string
+          minLength: 1
+          maxLength: 120
+        score:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 1
+          maximum: 100
+    QuizScore:
+      type: object
+      required: [lessonId, studentName, score, total, submittedAt]
+      properties:
+        lessonId:
+          type: string
+        studentName:
+          type: string
+        score:
+          type: integer
+        total:
+          type: integer
+        submittedAt:
+          type: string
+          format: date-time
+    SurveyResponseInput:
+      type: object
+      required:
+        - participantId
+        - overallRating
+        - difficulty
+        - mostInteresting
+        - leastClear
+        - wouldRecommend
+        - comments
+      properties:
+        participantId:
+          type: string
+          format: uuid
+        overallRating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        difficulty:
+          type: integer
+          minimum: 1
+          maximum: 5
+        mostInteresting:
+          type: string
+          maxLength: 80
+        leastClear:
+          type: string
+          maxLength: 80
+        wouldRecommend:
+          type: string
+          enum: [yes, maybe, no]
+        comments:
+          type: string
+          maxLength: 1000
+    StudentSurvey:
+      type: object
+      required:
+        - overallRating
+        - difficulty
+        - mostInteresting
+        - leastClear
+        - wouldRecommend
+        - comments
+        - submittedAt
+      properties:
+        overallRating:
+          type: integer
+        difficulty:
+          type: integer
+        mostInteresting:
+          type: string
+        leastClear:
+          type: string
+        wouldRecommend:
+          type: string
+          enum: [yes, maybe, no]
+        comments:
+          type: string
+        submittedAt:
+          type: string
+          format: date-time
+    MyAssessmentsResponse:
+      type: object
+      required: [quizResults, surveyResponse]
+      properties:
+        quizResults:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizScore"
+        surveyResponse:
+          oneOf:
+            - $ref: "#/components/schemas/StudentSurvey"
+            - type: "null"
+    TopicCount:
+      type: object
+      required: [topic, count]
+      properties:
+        topic:
+          type: string
+        count:
+          type: integer
+    SurveyComment:
+      type: object
+      required: [comments, submittedAt]
+      properties:
+        comments:
+          type: string
+        submittedAt:
+          type: string
+          format: date-time
+    SurveySummary:
+      type: object
+      required:
+        - responseCount
+        - averageRating
+        - averageDifficulty
+        - recommendationCounts
+        - mostInteresting
+        - leastClear
+        - comments
+      properties:
+        responseCount:
+          type: integer
+        averageRating:
+          type: ["number", "null"]
+        averageDifficulty:
+          type: ["number", "null"]
+        recommendationCounts:
+          type: object
+          required: [yes, maybe, no]
+          properties:
+            yes:
+              type: integer
+            maybe:
+              type: integer
+            no:
+              type: integer
+        mostInteresting:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopicCount"
+        leastClear:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopicCount"
+        comments:
+          type: array
+          items:
+            $ref: "#/components/schemas/SurveyComment"
+    ClassroomAssessmentSummary:
+      type: object
+      required: [quizResults, surveySummary]
+      properties:
+        quizResults:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizScore"
+        surveySummary:
+          $ref: "#/components/schemas/SurveySummary"
+    ClassroomPollInput:
+      type: object
+      required: [question, options]
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 240
+        options:
+          type: array
+          minItems: 2
+          maxItems: 5
+          items:
+            type: string
+            minLength: 1
+            maxLength: 120
+    ClassroomPoll:
+      type: object
+      required: [id, question, options, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        question:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+    ActiveClassroomPoll:
+      type: object
+      required: [poll, selectedOptionIndex]
+      properties:
+        poll:
+          oneOf:
+            - $ref: "#/components/schemas/ClassroomPoll"
+            - type: "null"
+        selectedOptionIndex:
+          type: ["integer", "null"]
+    ClassroomPollResponseInput:
+      type: object
+      required: [participantId, studentName, optionIndex]
+      properties:
+        participantId:
+          type: string
+          format: uuid
+        studentName:
+          type: string
+          minLength: 1
+          maxLength: 32
+        optionIndex:
+          type: integer
+          minimum: 0
+          maximum: 4
+    ClassroomPollResponseReceipt:
+      type: object
+      required: [optionIndex, submittedAt]
+      properties:
+        optionIndex:
+          type: integer
+        submittedAt:
+          type: string
+          format: date-time
+    PollOptionCount:
+      type: object
+      required: [optionIndex, option, count]
+      properties:
+        optionIndex:
+          type: integer
+        option:
+          type: string
+        count:
+          type: integer
+    PollResponseDetail:
+      type: object
+      required: [studentName, optionIndex, submittedAt]
+      properties:
+        studentName:
+          type: string
+        optionIndex:
+          type: integer
+        submittedAt:
+          type: string
+          format: date-time
+    ClassroomPollResults:
+      type: object
+      required: [poll, responseCount, optionCounts, responses]
+      properties:
+        poll:
+          $ref: "#/components/schemas/ClassroomPoll"
+        responseCount:
+          type: integer
+        optionCounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/PollOptionCount"
+        responses:
+          type: array
+          items:
+            $ref: "#/components/schemas/PollResponseDetail"
 
