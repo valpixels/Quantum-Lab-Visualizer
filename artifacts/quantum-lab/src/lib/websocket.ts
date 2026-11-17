@@ -31,6 +31,14 @@ export interface WSMessage {
   payload?: Record<string, unknown>;
 }
 
+export interface PendingJoin {
+  role: Role;
+  name: string;
+  sessionCode: string;
+  teacherAccessCode?: string;
+  synced: boolean;
+}
+
 type MessageHandler = (msg: WSMessage) => void;
 
 class QuantumWebSocket {
@@ -40,18 +48,28 @@ class QuantumWebSocket {
   private connected = false;
 
   connect() {
+    if (
+      this.ws &&
+      (this.ws.readyState === WebSocket.CONNECTING ||
+        this.ws.readyState === WebSocket.OPEN)
+    ) {
+      return;
+    }
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const host = window.location.host;
     const url = `${protocol}//${host}/ws`;
 
-    this.ws = new WebSocket(url);
+    const socket = new WebSocket(url);
+    this.ws = socket;
 
-    this.ws.onopen = () => {
+    socket.onopen = () => {
+      if (this.ws !== socket) return;
       this.connected = true;
       this.emit({ type: "connected" });
     };
 
-    this.ws.onmessage = (event) => {
+    socket.onmessage = (event) => {
+      if (this.ws !== socket) return;
       try {
         const msg = JSON.parse(event.data as string) as WSMessage;
         this.emit(msg);
@@ -59,20 +77,23 @@ class QuantumWebSocket {
       }
     };
 
-    this.ws.onclose = () => {
+    socket.onclose = () => {
+      if (this.ws !== socket) return;
       this.connected = false;
+      this.ws = null;
       this.emit({ type: "disconnected" });
       this.scheduleReconnect();
     };
 
-    this.ws.onerror = () => {
-      this.ws?.close();
+    socket.onerror = () => {
+      if (this.ws === socket) socket.close();
     };
   }
 
   private scheduleReconnect() {
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
       this.connect();
     }, 2000);
   }

@@ -12,6 +12,7 @@ import {
   ClientInfo,
   TeacherState,
   WSMessage,
+  PendingJoin,
 } from "@/lib/websocket";
 import { Language } from "@/lib/i18n";
 import { getProgramStartDate, setProgramStartDate, getCurrentDay, TOTAL_DAYS } from "@/lib/lessons";
@@ -26,6 +27,7 @@ interface AppState {
   role: Role | null;
   clientId: string | null;
   clientName: string | null;
+  sessionCode: string | null;
   connected: boolean;
   synced: boolean;
   clients: ClientInfo[];
@@ -39,7 +41,7 @@ interface AppState {
 }
 
 interface AppContextValue extends AppState {
-  join: (role: Role, name: string) => void;
+  join: (role: Role, name: string, sessionCode: string, teacherAccessCode?: string) => void;
   unsync: () => void;
   resync: () => void;
   updateTeacherState: (update: Partial<TeacherState>) => void;
@@ -66,6 +68,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       role: null,
       clientId: null,
       clientName: null,
+      sessionCode: null,
       connected: false,
       synced: false,
       clients: [],
@@ -79,29 +82,60 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
   });
 
-  const joinedRef = useRef(false);
+  const pendingJoinRef = useRef<PendingJoin | null>(null);
+  const hasJoinedRef = useRef(false);
+  const reconnectingRef = useRef(false);
+  const retryJoinTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const sendJoin = useCallback((pendingJoin: PendingJoin) => {
+    quantumWS.send({
+      type: "join",
+      payload: {
+        role: pendingJoin.role,
+        name: pendingJoin.name,
+        sessionCode: pendingJoin.sessionCode,
+        teacherAccessCode: pendingJoin.teacherAccessCode,
+        synced: pendingJoin.synced,
+      },
+    });
+  }, []);
 
   useEffect(() => {
     quantumWS.connect();
 
-    const onConnected = () => setState((s) => ({ ...s, connected: true }));
+    const onConnected = () => {
+      setState((s) => ({ ...s, connected: true }));
+      if (pendingJoinRef.current) sendJoin(pendingJoinRef.current);
+    };
     const onDisconnected = () => {
       setState((s) => ({ ...s, connected: false }));
-      joinedRef.current = false;
+      if (hasJoinedRef.current) reconnectingRef.current = true;
     };
     const onJoined = (msg: WSMessage) => {
       const payload = msg.payload as {
         clientId: string;
         role: Role;
+        sessionCode: string;
+        synced: boolean;
         teacherState: TeacherState;
         clients: ClientInfo[];
       };
-      joinedRef.current = true;
+      hasJoinedRef.current = true;
+      reconnectingRef.current = false;
+      if (retryJoinTimerRef.current) clearTimeout(retryJoinTimerRef.current);
+      retryJoinTimerRef.current = null;
+      if (pendingJoinRef.current) {
+        pendingJoinRef.current = {
+          ...pendingJoinRef.current,
+          synced: payload.synced,
+        };
+      }
       setState((s) => ({
         ...s,
         clientId: payload.clientId,
         role: payload.role,
-        synced: payload.role === "student",
+        sessionCode: payload.sessionCode,
+        synced: payload.synced,
         teacherState: payload.teacherState,
         clients: payload.clients,
         joinError: null,
@@ -109,7 +143,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
     const onJoinRejected = (msg: WSMessage) => {
       const payload = msg.payload as { reason: string };
-      setState((s) => ({ ...s, joinError: payload.reason }));
+      if (
+        reconnectingRef.current &&
+        payload.reason?.startsWith("Classroom not found")
+      ) {
+        if (!retryJoinTimerRef.current) {
+          retryJoinTimerRef.current = setTimeout(() => {
+            retryJoinTimerRef.current = null;
+            if (quantumWS.isConnected() && pendingJoinRef.current) {
+              sendJoin(pendingJoinRef.current);
+            }
+          }, 1500);
+        }
+        return;
+      }
+      pendingJoinRef.current = null;
+      hasJoinedRef.current = false;
+      reconnectingRef.current = false;
+      setState((s) => ({
+        ...s,
+        joinError: payload.reason,
+        role: null,
+        clientId: null,
+        sessionCode: null,
+        synced: false,
+        clients: [],
+      }));
     };
     const onStateSync = (msg: WSMessage) => {
       const payload = msg.payload as { teacherState: TeacherState };
@@ -146,20 +205,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       quantumWS.off("client_list_update", onClientListUpdate);
       quantumWS.off("unsync_confirmed", onUnsyncConfirmed);
       quantumWS.off("broadcast_message", onBroadcastMessage);
+      if (retryJoinTimerRef.current) clearTimeout(retryJoinTimerRef.current);
     };
-  }, []);
+  }, [sendJoin]);
 
-  const join = useCallback((role: Role, name: string) => {
-    setState((s) => ({ ...s, clientName: name, joinError: null }));
-    quantumWS.send({ type: "join", payload: { role, name } });
-  }, []);
+  const join = useCallback((role: Role, name: string, sessionCode: string, teacherAccessCode?: string) => {
+    const pendingJoin: PendingJoin = {
+      role,
+      name,
+      sessionCode,
+      teacherAccessCode,
+      synced: role === "student",
+    };
+    pendingJoinRef.current = pendingJoin;
+    hasJoinedRef.current = false;
+    reconnectingRef.current = false;
+    setState((s) => ({ ...s, clientName: name, sessionCode, joinError: null }));
+    sendJoin(pendingJoin);
+  }, [sendJoin]);
 
   const unsync = useCallback(() => {
+    if (pendingJoinRef.current) pendingJoinRef.current.synced = false;
     quantumWS.send({ type: "unsync" });
     setState((s) => ({ ...s, synced: false }));
   }, []);
 
   const resync = useCallback(() => {
+    if (pendingJoinRef.current) pendingJoinRef.current.synced = true;
     quantumWS.send({ type: "resync" });
     setState((s) => ({ ...s, synced: true }));
   }, []);
@@ -188,7 +260,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const sendBroadcast = useCallback((text: string) => {
-    quantumWS.send({ type: "broadcast_message", payload: { text } });
+    const boundedText = Array.from(text.trim()).slice(0, 500).join("");
+    if (!boundedText) return;
+    quantumWS.send({ type: "broadcast_message", payload: { text: boundedText } });
   }, []);
 
   const dismissBroadcast = useCallback((timestamp: number) => {

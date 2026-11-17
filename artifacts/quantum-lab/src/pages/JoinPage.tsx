@@ -1,6 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
+
+const CLASS_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function createClassCode() {
+  const values = crypto.getRandomValues(new Uint8Array(6));
+  return Array.from(values, (value) => CLASS_CODE_ALPHABET[value % CLASS_CODE_ALPHABET.length]).join("");
+}
 
 const HelpIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -30,15 +37,31 @@ const GridIcon = () => (
 export default function JoinPage() {
   const { join, joinError, connected, language, setLanguage } = useApp();
   const [name, setName] = useState("");
+  const [sessionCode, setSessionCode] = useState("");
+  const [teacherAccessCode, setTeacherAccessCode] = useState("");
   const [selectedRole, setSelectedRole] = useState<"teacher" | "student" | null>(null);
   const [joining, setJoining] = useState(false);
 
   const isRTL = language === "ar";
 
+  useEffect(() => {
+    if (joinError) setJoining(false);
+  }, [joinError]);
+
+  const validSessionCode = /^[A-Z0-9-]{4,24}$/.test(sessionCode.trim());
+  const validTeacherCode =
+    selectedRole !== "teacher" || teacherAccessCode.trim().length >= 12;
+
   function handleJoin() {
-    if (!selectedRole || !name.trim() || !connected) return;
+    if (!selectedRole || !name.trim() || !validSessionCode || !validTeacherCode || !connected) return;
     setJoining(true);
-    join(selectedRole, name.trim());
+    const normalizedName = Array.from(name.trim()).slice(0, 32).join("");
+    join(
+      selectedRole,
+      normalizedName,
+      sessionCode.trim().toUpperCase(),
+      selectedRole === "teacher" ? teacherAccessCode.trim() : undefined,
+    );
   }
 
   return (
@@ -122,17 +145,23 @@ export default function JoinPage() {
             type="text"
             placeholder={t(language, "namePlaceholder")}
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            maxLength={64}
+            onChange={(e) => setName(Array.from(e.target.value).slice(0, 32).join(""))}
             onKeyDown={(e) => e.key === "Enter" && handleJoin()}
             dir={isRTL ? "rtl" : "ltr"}
-            className="w-full px-4 py-3 rounded-2xl text-sm font-medium mb-5 outline-none transition-all"
+            className="w-full px-4 py-3 rounded-2xl text-sm font-medium mb-1 outline-none transition-all"
             style={{ background: "#fce4e4", border: "2px solid #f0b8b8", color: "#1a0f6e" }}
           />
+          <p className="text-xs mb-5" style={{ color: "#7c6fcd" }}>{t(language, "nameLimit")}</p>
 
           {/* Role selection */}
           <p className="text-sm font-bold mb-3" style={{ color: "#1a0f6e" }}>{t(language, "joinAs")}</p>
           <div className="grid grid-cols-2 gap-3 mb-5">
-            <button onClick={() => setSelectedRole("student")} className="p-4 rounded-2xl transition-all text-center"
+            <button onClick={() => {
+              setSelectedRole("student");
+              setSessionCode("");
+              setTeacherAccessCode("");
+            }} className="p-4 rounded-2xl transition-all text-center"
               style={{ background: selectedRole === "student" ? "#a8d8f5" : "#c8eaf8", border: `3px solid ${selectedRole === "student" ? "#7ac0e8" : "#a8d8f5"}`, color: "#1a0f6e" }}>
               <div className="text-lg font-bold">{t(language, "student")}</div>
               <div className="text-xs mt-0.5 opacity-70">{t(language, "studentDesc")}</div>
@@ -144,7 +173,10 @@ export default function JoinPage() {
               </div>
             </button>
 
-            <button onClick={() => setSelectedRole("teacher")} className="p-4 rounded-2xl transition-all text-center"
+            <button onClick={() => {
+              setSelectedRole("teacher");
+              setSessionCode((current) => current || createClassCode());
+            }} className="p-4 rounded-2xl transition-all text-center"
               style={{ background: selectedRole === "teacher" ? "#c5b8f5" : "#ddd4f8", border: `3px solid ${selectedRole === "teacher" ? "#a89ae8" : "#c5b8f5"}`, color: "#1a0f6e" }}>
               <div className="text-lg font-bold">{t(language, "teacher")}</div>
               <div className="text-xs mt-0.5 opacity-70">{t(language, "teacherDesc")}</div>
@@ -157,6 +189,56 @@ export default function JoinPage() {
             </button>
           </div>
 
+          {selectedRole && (
+            <div className="space-y-3 mb-5 text-start">
+              <div>
+                <label htmlFor="session-code" className="block text-xs font-bold mb-1.5" style={{ color: "#1a0f6e" }}>
+                  {t(language, "classCode")}
+                </label>
+                <input
+                  id="session-code"
+                  type="text"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  maxLength={24}
+                  value={sessionCode}
+                  onChange={(e) => setSessionCode(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 24))}
+                  placeholder={t(language, "classCodePlaceholder")}
+                  dir="ltr"
+                  className="w-full px-4 py-3 rounded-2xl text-sm font-bold outline-none transition-all"
+                  style={{ background: "#fce4e4", border: "2px solid #f0b8b8", color: "#1a0f6e", letterSpacing: "0.08em" }}
+                />
+                <p className="mt-1.5 text-xs" style={{ color: "#7c6fcd" }}>
+                  {t(language, selectedRole === "teacher" ? "classCodeHelpTeacher" : "classCodeHelpStudent")}
+                </p>
+                <p className="mt-1 text-xs" style={{ color: "#9b8abf" }}>{t(language, "classCodeLimits")}</p>
+              </div>
+              {selectedRole === "teacher" && (
+                <div>
+                  <label htmlFor="teacher-access-code" className="block text-xs font-bold mb-1.5" style={{ color: "#1a0f6e" }}>
+                    {t(language, "teacherAccessCode")}
+                  </label>
+                  <input
+                    id="teacher-access-code"
+                    type="password"
+                    autoComplete="current-password"
+                    minLength={12}
+                    maxLength={128}
+                    value={teacherAccessCode}
+                    onChange={(e) => setTeacherAccessCode(e.target.value.slice(0, 128))}
+                    placeholder={t(language, "teacherAccessCodePlaceholder")}
+                    dir={isRTL ? "rtl" : "ltr"}
+                    className="w-full px-4 py-3 rounded-2xl text-sm font-medium outline-none transition-all"
+                    style={{ background: "#fce4e4", border: "2px solid #f0b8b8", color: "#1a0f6e" }}
+                  />
+                  <p className="mt-1.5 text-xs" style={{ color: "#7c6fcd" }}>
+                    {t(language, "teacherAccessCodeHelp")}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
           {joinError && (
             <div className="mb-4 px-3 py-2.5 rounded-xl text-sm font-medium"
               style={{ background: "#fee2e2", border: "1px solid #fca5a5", color: "#991b1b" }}>
@@ -164,7 +246,7 @@ export default function JoinPage() {
             </div>
           )}
 
-          <button onClick={handleJoin} disabled={!selectedRole || !name.trim() || !connected}
+          <button onClick={handleJoin} disabled={!selectedRole || !name.trim() || !validSessionCode || !validTeacherCode || !connected}
             className="px-10 py-3 rounded-2xl text-base font-bold transition-all shadow-md disabled:opacity-40 disabled:cursor-not-allowed"
             style={{ background: "#f0a0b8", color: "#1a0f6e", border: "none" }}>
             {joining ? t(language, "joiningSession") : t(language, "ok")}

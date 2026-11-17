@@ -91,9 +91,10 @@ function BroadcastPanel({ onClose }: { onClose: () => void }) {
       <div className="p-3">
         <textarea
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => setText(Array.from(e.target.value).slice(0, 500).join(""))}
           placeholder={language === "en" ? "Type a message for all students..." : "اكتب رسالة لجميع الطلاب..."}
           rows={3}
+          maxLength={1000}
           dir={isRTL ? "rtl" : "ltr"}
           className="w-full p-2 rounded-xl text-sm resize-none outline-none"
           style={{ background: "#fce4e4", border: "none", color: "#1a0f6e" }}
@@ -101,7 +102,7 @@ function BroadcastPanel({ onClose }: { onClose: () => void }) {
         />
         <div className="flex items-center justify-between mt-2">
           <p className="text-xs" style={{ color: "#9b8abf" }}>
-            {language === "en" ? "Ctrl+Enter to send" : "Ctrl+Enter للإرسال"}
+            {t(language, "broadcastLimit")} · {language === "en" ? "Ctrl+Enter to send" : "Ctrl+Enter للإرسال"}
           </p>
           <button
             onClick={handleSend}
@@ -119,7 +120,7 @@ function BroadcastPanel({ onClose }: { onClose: () => void }) {
 
 export default function AppLayout() {
   const {
-    role, clientName, synced, unsync, resync, clients,
+    role, clientName, sessionCode, synced, unsync, resync, clients,
     teacherState, updateTeacherState, connected, language, setLanguage,
     selfTeachingMode, programStartDate, currentDay,
     broadcastMessages, dismissBroadcast,
@@ -218,6 +219,16 @@ export default function AppLayout() {
 
         {/* Right controls */}
         <div className="flex items-center gap-2">
+          {isTeacher && sessionCode && (
+            <div
+              className="flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold"
+              style={{ background: "#fff", color: "#1a0f6e", border: "1px solid #c5b8f5" }}
+              title={language === "en" ? "Share this class code with your students" : "شارك رمز الفصل مع طلابك"}
+            >
+              <span>{t(language, "classCode")}:</span>
+              <code dir="ltr" className="font-black tracking-wider">{sessionCode}</code>
+            </div>
+          )}
           {/* Session info */}
           <div className="hidden lg:flex items-center gap-2 text-xs" style={{ color: "#7c6fcd" }}>
             {teacherOnline
