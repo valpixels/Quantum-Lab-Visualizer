@@ -1,6 +1,7 @@
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 import { LESSONS, TOTAL_DAYS } from "@/lib/lessons";
+import ClassroomPanel from "@/components/ClassroomPanel";
 
 type View = "lessons" | "experiments";
 
@@ -36,7 +37,8 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
   };
 
   return (
-    <div className="p-5 max-w-2xl mx-auto" dir={isRTL ? "rtl" : "ltr"}>
+      <div className="p-5 max-w-5xl mx-auto" dir={isRTL ? "rtl" : "ltr"}>
+        <ClassroomPanel />
       {/* Self-teaching mode banner */}
       {!selfTeachingMode ? (
         <div

@@ -1,4 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  getGetClassroomAssessmentSummaryQueryKey,
+  getGetMyClassroomAssessmentsQueryKey,
+  getSubmitQuizResultMutationOptions,
+  useSubmitQuizResult,
+} from "@workspace/api-client-react";
 import { useApp } from "@/context/AppContext";
 import { LESSONS, LessonModule, getLessonById } from "@/lib/lessons";
 import { t } from "@/lib/i18n";
@@ -12,20 +19,30 @@ interface LessonsPageProps {
 }
 
 const LESSON_SIMS: Record<string, { sim?: string; icon: string; label_en: string; label_ar: string; view: "experiments" | "circuit" }> = {
-  "double-slit-experiment": { view: "experiments", sim: "double-slit", icon: "🌊", label_en: "Try the Double-Slit Simulation", label_ar: "جرّب محاكاة الشق المزدوج" },
-  "bells-theorem": { view: "experiments", sim: "bell", icon: "🔔", label_en: "Try the Bell Inequality Visualizer", label_ar: "جرّب مُصوِّر متراجحة بيل" },
-  "bb84-cryptography": { view: "experiments", sim: "bb84", icon: "🔑", label_en: "Try the BB84 Protocol Simulator", label_ar: "جرّب محاكي بروتوكول BB84" },
-  "quantum-gates": { view: "circuit", icon: "⚡", label_en: "Open Circuit Lab", label_ar: "افتح مختبر الدوائر" },
+  "double-slit-experiment": { view: "experiments", sim: "double-slit", icon: "01", label_en: "Try the Double-Slit Simulation", label_ar: "جرّب محاكاة الشق المزدوج" },
+  "bells-theorem": { view: "experiments", sim: "bell", icon: "02", label_en: "Try the Bell Inequality Visualizer", label_ar: "جرّب مُصوِّر متراجحة بيل" },
+  "bb84-cryptography": { view: "experiments", sim: "bb84", icon: "03", label_en: "Try the BB84 Protocol Simulator", label_ar: "جرّب محاكي بروتوكول BB84" },
+  "quantum-gates": { view: "circuit", icon: "04", label_en: "Open Circuit Lab", label_ar: "افتح مختبر الدوائر" },
 };
 
 function QuizView({ lesson }: { lesson: LessonModule }) {
-  const { language } = useApp();
+  const { language, sessionCode, clientName, participantId } = useApp();
+  const queryClient = useQueryClient();
   const isRTL = language === "ar";
   const [current, setCurrent] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
+  const saveQuiz = useSubmitQuizResult({
+    mutation: getSubmitQuizResultMutationOptions({
+      mutation: { onSuccess: () => {
+        if (sessionCode && participantId) void queryClient.invalidateQueries({ queryKey: getGetMyClassroomAssessmentsQueryKey(sessionCode) });
+        if (sessionCode) void queryClient.invalidateQueries({ queryKey: getGetClassroomAssessmentSummaryQueryKey(sessionCode) });
+      } },
+    }),
+  });
+  const submittedRef = useRef(false);
 
   const q = lesson.quiz[current];
   if (!q) return null;
@@ -41,7 +58,22 @@ function QuizView({ lesson }: { lesson: LessonModule }) {
   };
 
   const handleNext = () => {
-    if (current + 1 >= lesson.quiz.length) setDone(true);
+    if (current + 1 >= lesson.quiz.length) {
+      setDone(true);
+      if (!submittedRef.current && sessionCode && participantId) {
+        submittedRef.current = true;
+        saveQuiz.mutate({
+          sessionCode,
+          data: {
+            participantId,
+            studentName: (clientName || "Student").slice(0, 32),
+            lessonId: lesson.id,
+            score,
+            total: lesson.quiz.length,
+          },
+        });
+      }
+    }
     else { setCurrent((c) => c + 1); setSelected(null); setChecked(false); }
   };
 
@@ -63,8 +95,17 @@ function QuizView({ lesson }: { lesson: LessonModule }) {
             ? (language === "en" ? "Great work! You understand this lesson well." : "عمل رائع! أنت تفهم هذا الدرس جيداً.")
             : (language === "en" ? "Review the lesson content and try again." : "راجع محتوى الدرس وحاول مرة أخرى.")}
         </p>
+        {saveQuiz.isPending && <p className="mt-3 text-xs font-bold" style={{ color: "#6b5d93" }} data-testid="status-quiz-saving">{language === "en" ? "Saving your result…" : "جارٍ حفظ نتيجتك…"}</p>}
+        {saveQuiz.isSuccess && <p className="mt-3 text-xs font-bold" style={{ color: "#34704f" }} data-testid="status-quiz-saved">{language === "en" ? "Result saved to your classroom." : "تم حفظ النتيجة في صفك."}</p>}
+        {saveQuiz.isError && <div className="mt-3 text-xs font-bold" style={{ color: "#a14258" }} role="alert" data-testid="status-quiz-save-error">
+          {language === "en" ? "Could not save this result. Please retry." : "تعذر حفظ النتيجة. حاول مرة أخرى."}
+          <button className="ms-2 underline" onClick={() => {
+            if (sessionCode && participantId) saveQuiz.mutate({ sessionCode, data: { participantId, studentName: (clientName || "Student").slice(0, 32), lessonId: lesson.id, score, total: lesson.quiz.length } });
+          }} data-testid="button-retry-save-quiz">{language === "en" ? "Retry" : "إعادة المحاولة"}</button>
+        </div>}
+        {!participantId && <p className="mt-3 text-xs" style={{ color: "#8b829a" }} data-testid="status-quiz-identity">{language === "en" ? "Your classroom identity is connecting; this score is not saved yet." : "جارٍ الاتصال بهويتك في الفصل؛ لم تُحفظ النتيجة بعد."}</p>}
         <button
-          onClick={() => { setCurrent(0); setSelected(null); setChecked(false); setScore(0); setDone(false); }}
+          onClick={() => { setCurrent(0); setSelected(null); setChecked(false); setScore(0); setDone(false); submittedRef.current = false; saveQuiz.reset(); }}
           className="mt-4 px-5 py-2 rounded-xl text-sm font-bold"
           style={{ background: "#c5b8f5", color: "#1a0f6e" }}
         >
@@ -98,6 +139,7 @@ function QuizView({ lesson }: { lesson: LessonModule }) {
               disabled={checked}
               className="w-full p-3 rounded-xl text-sm font-medium transition-all"
               style={{ background: bg, border: `2px solid ${border}`, color: "#1a0f6e", textAlign: isRTL ? "right" : "left" }}
+              data-testid={`button-quiz-answer-${current}-${i}`}
             >
               {opt}
             </button>
@@ -114,11 +156,11 @@ function QuizView({ lesson }: { lesson: LessonModule }) {
         </div>
       )}
       {!checked ? (
-        <button onClick={handleCheck} disabled={selected === null} className="w-full py-2.5 rounded-xl font-bold text-sm disabled:opacity-40" style={{ background: "#c5b8f5", color: "#1a0f6e" }}>
+        <button onClick={handleCheck} disabled={selected === null} className="w-full py-2.5 rounded-xl font-bold text-sm disabled:opacity-40" style={{ background: "#c5b8f5", color: "#1a0f6e" }} data-testid="button-check-quiz-answer">
           {t(language, "checkAnswer")}
         </button>
       ) : (
-        <button onClick={handleNext} className="w-full py-2.5 rounded-xl font-bold text-sm" style={{ background: "#1a0f6e", color: "white" }}>
+        <button onClick={handleNext} className="w-full py-2.5 rounded-xl font-bold text-sm" style={{ background: "#1a0f6e", color: "white" }} data-testid="button-next-quiz-question">
           {current + 1 >= lesson.quiz.length
             ? (language === "en" ? "See Results" : "عرض النتائج")
             : t(language, "nextSection")}
@@ -305,7 +347,7 @@ export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPage
                 }}>
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm shrink-0"
                   style={{ background: bg, color: "#1a0f6e" }}>
-                  {unlocked ? l.dayIndex : "🔒"}
+                  {l.dayIndex}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="font-bold text-sm" style={{ color: isActive ? "white" : "#1a0f6e" }}>{displayTitle}</div>
@@ -361,7 +403,7 @@ export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPage
                 }}>
                 <div className="w-6 h-6 rounded-lg flex items-center justify-center font-black text-xs shrink-0"
                   style={{ background: bg, color: "#1a0f6e" }}>
-                  {unlocked ? l.dayIndex : "🔒"}
+                  {l.dayIndex}
                 </div>
                 <span className="text-xs font-bold truncate" style={{ color: isActive ? "white" : "#1a0f6e" }}>
                   {displayTitle}

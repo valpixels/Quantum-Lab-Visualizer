@@ -14,3 +14,334 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Save a student's quiz result
+ */
+export const submitQuizResultPathSessionCodeMin = 4;
+export const submitQuizResultPathSessionCodeMax = 24;
+
+export const submitQuizResultPathSessionCodeRegExp = new RegExp(
+  "^[A-Za-z0-9-]+$",
+);
+
+export const SubmitQuizResultParams = zod.object({
+  sessionCode: zod.coerce
+    .string()
+    .min(submitQuizResultPathSessionCodeMin)
+    .max(submitQuizResultPathSessionCodeMax)
+    .regex(submitQuizResultPathSessionCodeRegExp),
+});
+
+export const submitQuizResultBodyStudentNameMax = 32;
+
+export const submitQuizResultBodyLessonIdMax = 120;
+
+export const submitQuizResultBodyScoreMin = 0;
+
+export const submitQuizResultBodyTotalMax = 100;
+
+export const SubmitQuizResultBody = zod.object({
+  participantId: zod.string().uuid(),
+  studentName: zod.string().min(1).max(submitQuizResultBodyStudentNameMax),
+  lessonId: zod.string().min(1).max(submitQuizResultBodyLessonIdMax),
+  score: zod.number().min(submitQuizResultBodyScoreMin),
+  total: zod.number().min(1).max(submitQuizResultBodyTotalMax),
+});
+
+/**
+ * @summary Save a student's survey response
+ */
+export const submitSurveyResponsePathSessionCodeMin = 4;
+export const submitSurveyResponsePathSessionCodeMax = 24;
+
+export const submitSurveyResponsePathSessionCodeRegExp = new RegExp(
+  "^[A-Za-z0-9-]+$",
+);
+
+export const SubmitSurveyResponseParams = zod.object({
+  sessionCode: zod.coerce
+    .string()
+    .min(submitSurveyResponsePathSessionCodeMin)
+    .max(submitSurveyResponsePathSessionCodeMax)
+    .regex(submitSurveyResponsePathSessionCodeRegExp),
+});
+
+export const submitSurveyResponseBodyOverallRatingMax = 5;
+
+export const submitSurveyResponseBodyDifficultyMax = 5;
+
+export const submitSurveyResponseBodyMostInterestingMax = 80;
+
+export const submitSurveyResponseBodyLeastClearMax = 80;
+
+export const submitSurveyResponseBodyCommentsMax = 1000;
+
+export const SubmitSurveyResponseBody = zod.object({
+  participantId: zod.string().uuid(),
+  overallRating: zod
+    .number()
+    .min(1)
+    .max(submitSurveyResponseBodyOverallRatingMax),
+  difficulty: zod.number().min(1).max(submitSurveyResponseBodyDifficultyMax),
+  mostInteresting: zod.string().max(submitSurveyResponseBodyMostInterestingMax),
+  leastClear: zod.string().max(submitSurveyResponseBodyLeastClearMax),
+  wouldRecommend: zod.enum(["yes", "maybe", "no"]),
+  comments: zod.string().max(submitSurveyResponseBodyCommentsMax),
+});
+
+/**
+ * @summary Get the current student's saved results
+ */
+export const getMyClassroomAssessmentsPathSessionCodeMin = 4;
+export const getMyClassroomAssessmentsPathSessionCodeMax = 24;
+
+export const getMyClassroomAssessmentsPathSessionCodeRegExp = new RegExp(
+  "^[A-Za-z0-9-]+$",
+);
+
+export const GetMyClassroomAssessmentsParams = zod.object({
+  sessionCode: zod.coerce
+    .string()
+    .min(getMyClassroomAssessmentsPathSessionCodeMin)
+    .max(getMyClassroomAssessmentsPathSessionCodeMax)
+    .regex(getMyClassroomAssessmentsPathSessionCodeRegExp),
+});
+
+export const GetMyClassroomAssessmentsHeader = zod.object({
+  participantId: zod.string().uuid(),
+});
+
+export const GetMyClassroomAssessmentsResponse = zod.object({
+  quizResults: zod.array(
+    zod.object({
+      lessonId: zod.string(),
+      studentName: zod.string(),
+      score: zod.number(),
+      total: zod.number(),
+      submittedAt: zod.coerce.date(),
+    }),
+  ),
+  surveyResponse: zod.union([
+    zod.object({
+      overallRating: zod.number(),
+      difficulty: zod.number(),
+      mostInteresting: zod.string(),
+      leastClear: zod.string(),
+      wouldRecommend: zod.enum(["yes", "maybe", "no"]),
+      comments: zod.string(),
+      submittedAt: zod.coerce.date(),
+    }),
+    zod.null(),
+  ]),
+});
+
+/**
+ * @summary Get classroom assessment results
+ */
+export const getClassroomAssessmentSummaryPathSessionCodeMin = 4;
+export const getClassroomAssessmentSummaryPathSessionCodeMax = 24;
+
+export const getClassroomAssessmentSummaryPathSessionCodeRegExp = new RegExp(
+  "^[A-Za-z0-9-]+$",
+);
+
+export const GetClassroomAssessmentSummaryParams = zod.object({
+  sessionCode: zod.coerce
+    .string()
+    .min(getClassroomAssessmentSummaryPathSessionCodeMin)
+    .max(getClassroomAssessmentSummaryPathSessionCodeMax)
+    .regex(getClassroomAssessmentSummaryPathSessionCodeRegExp),
+});
+
+export const GetClassroomAssessmentSummaryResponse = zod.object({
+  quizResults: zod.array(
+    zod.object({
+      lessonId: zod.string(),
+      studentName: zod.string(),
+      score: zod.number(),
+      total: zod.number(),
+      submittedAt: zod.coerce.date(),
+    }),
+  ),
+  surveySummary: zod.object({
+    responseCount: zod.number(),
+    averageRating: zod.number().nullable(),
+    averageDifficulty: zod.number().nullable(),
+    recommendationCounts: zod.object({
+      yes: zod.number(),
+      maybe: zod.number(),
+      no: zod.number(),
+    }),
+    mostInteresting: zod.array(
+      zod.object({
+        topic: zod.string(),
+        count: zod.number(),
+      }),
+    ),
+    leastClear: zod.array(
+      zod.object({
+        topic: zod.string(),
+        count: zod.number(),
+      }),
+    ),
+    comments: zod.array(
+      zod.object({
+        comments: zod.string(),
+        submittedAt: zod.coerce.date(),
+      }),
+    ),
+  }),
+});
+
+/**
+ * @summary Start a classroom poll
+ */
+export const createClassroomPollPathSessionCodeMin = 4;
+export const createClassroomPollPathSessionCodeMax = 24;
+
+export const createClassroomPollPathSessionCodeRegExp = new RegExp(
+  "^[A-Za-z0-9-]+$",
+);
+
+export const CreateClassroomPollParams = zod.object({
+  sessionCode: zod.coerce
+    .string()
+    .min(createClassroomPollPathSessionCodeMin)
+    .max(createClassroomPollPathSessionCodeMax)
+    .regex(createClassroomPollPathSessionCodeRegExp),
+});
+
+export const createClassroomPollBodyQuestionMax = 240;
+
+export const createClassroomPollBodyOptionsItemMax = 120;
+
+export const createClassroomPollBodyOptionsMin = 2;
+export const createClassroomPollBodyOptionsMax = 5;
+
+export const CreateClassroomPollBody = zod.object({
+  question: zod.string().min(1).max(createClassroomPollBodyQuestionMax),
+  options: zod
+    .array(zod.string().min(1).max(createClassroomPollBodyOptionsItemMax))
+    .min(createClassroomPollBodyOptionsMin)
+    .max(createClassroomPollBodyOptionsMax),
+});
+
+/**
+ * @summary Get the active classroom poll
+ */
+export const getActiveClassroomPollPathSessionCodeMin = 4;
+export const getActiveClassroomPollPathSessionCodeMax = 24;
+
+export const getActiveClassroomPollPathSessionCodeRegExp = new RegExp(
+  "^[A-Za-z0-9-]+$",
+);
+
+export const GetActiveClassroomPollParams = zod.object({
+  sessionCode: zod.coerce
+    .string()
+    .min(getActiveClassroomPollPathSessionCodeMin)
+    .max(getActiveClassroomPollPathSessionCodeMax)
+    .regex(getActiveClassroomPollPathSessionCodeRegExp),
+});
+
+export const GetActiveClassroomPollHeader = zod.object({
+  participantId: zod.string().uuid(),
+});
+
+export const GetActiveClassroomPollResponse = zod.object({
+  poll: zod.union([
+    zod.object({
+      id: zod.string().uuid(),
+      question: zod.string(),
+      options: zod.array(zod.string()),
+      createdAt: zod.coerce.date(),
+    }),
+    zod.null(),
+  ]),
+  selectedOptionIndex: zod.number().nullable(),
+});
+
+/**
+ * @summary Save a student's poll response
+ */
+export const submitClassroomPollResponsePathSessionCodeMin = 4;
+export const submitClassroomPollResponsePathSessionCodeMax = 24;
+
+export const submitClassroomPollResponsePathSessionCodeRegExp = new RegExp(
+  "^[A-Za-z0-9-]+$",
+);
+
+export const SubmitClassroomPollResponseParams = zod.object({
+  sessionCode: zod.coerce
+    .string()
+    .min(submitClassroomPollResponsePathSessionCodeMin)
+    .max(submitClassroomPollResponsePathSessionCodeMax)
+    .regex(submitClassroomPollResponsePathSessionCodeRegExp),
+  pollId: zod.coerce.string().uuid(),
+});
+
+export const submitClassroomPollResponseBodyStudentNameMax = 32;
+
+export const submitClassroomPollResponseBodyOptionIndexMin = 0;
+export const submitClassroomPollResponseBodyOptionIndexMax = 4;
+
+export const SubmitClassroomPollResponseBody = zod.object({
+  participantId: zod.string().uuid(),
+  studentName: zod
+    .string()
+    .min(1)
+    .max(submitClassroomPollResponseBodyStudentNameMax),
+  optionIndex: zod
+    .number()
+    .min(submitClassroomPollResponseBodyOptionIndexMin)
+    .max(submitClassroomPollResponseBodyOptionIndexMax),
+});
+
+export const SubmitClassroomPollResponseResponse = zod.object({
+  optionIndex: zod.number(),
+  submittedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Get responses to a classroom poll
+ */
+export const getClassroomPollResultsPathSessionCodeMin = 4;
+export const getClassroomPollResultsPathSessionCodeMax = 24;
+
+export const getClassroomPollResultsPathSessionCodeRegExp = new RegExp(
+  "^[A-Za-z0-9-]+$",
+);
+
+export const GetClassroomPollResultsParams = zod.object({
+  sessionCode: zod.coerce
+    .string()
+    .min(getClassroomPollResultsPathSessionCodeMin)
+    .max(getClassroomPollResultsPathSessionCodeMax)
+    .regex(getClassroomPollResultsPathSessionCodeRegExp),
+  pollId: zod.coerce.string().uuid(),
+});
+
+export const GetClassroomPollResultsResponse = zod.object({
+  poll: zod.object({
+    id: zod.string().uuid(),
+    question: zod.string(),
+    options: zod.array(zod.string()),
+    createdAt: zod.coerce.date(),
+  }),
+  responseCount: zod.number(),
+  optionCounts: zod.array(
+    zod.object({
+      optionIndex: zod.number(),
+      option: zod.string(),
+      count: zod.number(),
+    }),
+  ),
+  responses: zod.array(
+    zod.object({
+      studentName: zod.string(),
+      optionIndex: zod.number(),
+      submittedAt: zod.coerce.date(),
+    }),
+  ),
+});

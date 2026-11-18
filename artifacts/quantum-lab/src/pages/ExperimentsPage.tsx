@@ -12,10 +12,10 @@ interface ExperimentsPageProps {
 }
 
 const SIMS: { id: SimId; icon: string; label: string; label_ar: string; lesson: string; lesson_ar: string }[] = [
-  { id: "double-slit", icon: "🌊", label: "Double-Slit", label_ar: "الشق المزدوج", lesson: "Lesson 1", lesson_ar: "درس 1" },
-  { id: "bell", icon: "🔔", label: "Bell Inequality", label_ar: "متراجحة بيل", lesson: "Lesson 2", lesson_ar: "درس 2" },
-  { id: "bb84", icon: "🔑", label: "BB84 Protocol", label_ar: "بروتوكول BB84", lesson: "Lesson 7", lesson_ar: "درس 7" },
-  { id: "bloch", icon: "🌐", label: "Bloch Sphere", label_ar: "كرة بلوخ", lesson: "Qubits", lesson_ar: "الكيوبتات" },
+  { id: "double-slit", icon: "01", label: "Double-Slit", label_ar: "الشق المزدوج", lesson: "Lesson 1", lesson_ar: "درس 1" },
+  { id: "bell", icon: "02", label: "Bell Inequality", label_ar: "متراجحة بيل", lesson: "Lesson 2", lesson_ar: "درس 2" },
+  { id: "bb84", icon: "03", label: "BB84 Protocol", label_ar: "بروتوكول BB84", lesson: "Lesson 7", lesson_ar: "درس 7" },
+  { id: "bloch", icon: "ψ", label: "Bloch Sphere", label_ar: "كرة بلوخ", lesson: "Qubits", lesson_ar: "الكيوبتات" },
 ];
 
 const PRESET_STATES = [
@@ -32,15 +32,46 @@ function BlochPanel({ language }: { language: string }) {
   const isTeacher = role === "teacher";
   const [localTheta, setLocalTheta] = useState(teacherState.blochState.theta);
   const [localPhi, setLocalPhi] = useState(teacherState.blochState.phi);
-  const displayTheta = synced && !isTeacher ? teacherState.blochState.theta : localTheta;
-  const displayPhi = synced && !isTeacher ? teacherState.blochState.phi : localPhi;
-  const interactive = isTeacher || !synced;
+  const [challengeMode, setChallengeMode] = useState(false);
+  const [challengeIndex, setChallengeIndex] = useState(2);
+  const [challengeChecked, setChallengeChecked] = useState(false);
+  const [challengeCorrect, setChallengeCorrect] = useState(false);
+  const displayTheta = synced && !isTeacher && !challengeMode ? teacherState.blochState.theta : localTheta;
+  const displayPhi = synced && !isTeacher && !challengeMode ? teacherState.blochState.phi : localPhi;
+  const interactive = isTeacher || !synced || challengeMode;
   const en = language === "en";
 
   const handleStateChange = (th: number, ph: number) => {
     setLocalTheta(th);
     setLocalPhi(ph);
+    setChallengeChecked(false);
     if (isTeacher) updateTeacherState({ blochState: { theta: th, phi: ph } });
+  };
+  const target = PRESET_STATES[challengeIndex];
+  const checkChallenge = () => {
+    const thetaDistance = Math.abs(displayTheta - target.theta);
+    const phiDistance = Math.min(Math.abs(displayPhi - target.phi), Math.PI * 2 - Math.abs(displayPhi - target.phi));
+    const targetCos = Math.cos(target.theta / 2);
+    const targetSin = Math.sin(target.theta / 2);
+    const stateCos = Math.cos(displayTheta / 2);
+    const stateSin = Math.sin(displayTheta / 2);
+    const fidelity = targetCos ** 2 * stateCos ** 2 + targetSin ** 2 * stateSin ** 2 +
+      2 * targetCos * targetSin * stateCos * stateSin * Math.cos(phiDistance);
+    const correct = fidelity > 0.985;
+    setChallengeCorrect(correct);
+    setChallengeChecked(true);
+  };
+  const startChallenge = () => {
+    if (!challengeMode) {
+      setLocalTheta(teacherState.blochState.theta);
+      setLocalPhi(teacherState.blochState.phi);
+    }
+    setChallengeMode(true);
+    setChallengeChecked(false);
+  };
+  const nextChallenge = () => {
+    setChallengeIndex((index) => (index + 1) % PRESET_STATES.length);
+    setChallengeChecked(false);
   };
 
   const p0 = Math.cos(displayTheta / 2) ** 2;
@@ -93,13 +124,38 @@ function BlochPanel({ language }: { language: string }) {
               </div>
             </div>
           </div>
+          <div className="p-3 rounded-2xl" style={{ background: "#f2eef9", border: "2px solid #d8ccef" }} data-testid="panel-bloch-challenge">
+            <p className="text-xs font-black mb-1 uppercase tracking-wider" style={{ color: "#6d5d91" }}>{en ? "State check" : "تحقق من الحالة"}</p>
+            <p className="text-[11px] leading-relaxed mb-3" style={{ color: "#665d83" }}>
+              {en ? "Set the Bloch vector to the target state. Nothing is graded; use the picture and coordinates to reason it out." : "اضبط متجه بلوخ على الحالة المطلوبة. لا يوجد تقييم؛ استخدم الرسم والإحداثيات للتفكير."}
+            </p>
+            {!challengeMode ? <button onClick={startChallenge} className="w-full py-2 rounded-xl text-xs font-black" style={{ background: "#514277", color: "white", border: "1px solid #41345f" }} data-testid="button-start-bloch-challenge">
+              {en ? "Begin self-check" : "ابدأ التحقق"}
+            </button> : <>
+              <div className="rounded-xl bg-white p-3 mb-2" style={{ border: "1px solid #ded6eb" }}>
+                <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: "#9185a8" }}>{en ? "Target state" : "الحالة المستهدفة"}</span>
+                <strong className="block text-xl font-black mt-1" style={{ color: "#433568" }}>{target.label}</strong>
+              </div>
+              <button onClick={checkChallenge} className="w-full py-2 rounded-xl text-xs font-black" style={{ background: "#514277", color: "white", border: "1px solid #41345f" }} data-testid="button-check-bloch-state">
+                {en ? "Check my state" : "تحقق من حالتي"}
+              </button>
+              {challengeChecked && <div className="mt-2 rounded-xl p-2 text-[10px] font-bold" style={{ background: challengeCorrect ? "#e6f3ed" : "#fae8ee", color: challengeCorrect ? "#356e55" : "#90415e" }} role="status" data-testid="status-bloch-challenge">
+                {challengeCorrect
+                  ? (en ? "That state matches. Nice observation." : "الحالة مطابقة. ملاحظة جيدة.")
+                  : (en ? "Not quite yet. Compare the polar and azimuthal angles, then adjust." : "ليس تماماً. قارن الزاويتين القطبية والسمتية ثم عدّل.")}
+              </div>}
+              {challengeChecked && challengeCorrect && <button onClick={nextChallenge} className="w-full py-2 mt-2 rounded-xl text-xs font-black" style={{ background: "#dfeaf0", color: "#35596a", border: "1px solid #b9d4dc" }} data-testid="button-next-bloch-challenge">{en ? "Next state" : "الحالة التالية"}</button>}
+              {synced && !isTeacher && <p className="mt-2 text-[9px] leading-relaxed" style={{ color: "#817798" }}>{en ? "Self-check uses your local view and does not change the teacher's state." : "يستخدم التحقق عرضك المحلي ولا يغير حالة المعلم."}</p>}
+            </>}
+          </div>
           <div className="p-3 rounded-2xl" style={{ background: "white", border: "2px solid #fce4e4" }}>
             <p className="text-xs font-black mb-2 uppercase tracking-wider" style={{ color: "#7c6fcd" }}>Presets</p>
             <div className="grid grid-cols-3 gap-1">
               {PRESET_STATES.map((p) => (
                 <button key={p.label} onClick={() => interactive && handleStateChange(p.theta, p.phi)} disabled={!interactive}
                   className="py-1.5 rounded-lg text-xs font-black disabled:opacity-40"
-                  style={{ background: "#a8d8f5", color: "#1a0f6e", border: "2px solid #7ac0e8" }}>
+                  style={{ background: "#a8d8f5", color: "#1a0f6e", border: "2px solid #7ac0e8" }}
+                  data-testid={`button-bloch-preset-${p.label.replace(/[^a-z0-9]/gi, "")}`}>
                   {p.label}
                 </button>
               ))}
@@ -111,11 +167,11 @@ function BlochPanel({ language }: { language: string }) {
               <label className="block text-xs mb-1" style={{ color: "#7c6fcd" }}>θ (polar)</label>
               <input type="range" min={0} max={Math.PI} step={0.01} value={localTheta}
                 onChange={(e) => handleStateChange(parseFloat(e.target.value), localPhi)}
-                className="w-full mb-2 accent-purple-400" />
+                className="w-full mb-2 accent-purple-400" data-testid="input-bloch-theta" />
               <label className="block text-xs mb-1" style={{ color: "#7c6fcd" }}>φ (azimuthal)</label>
               <input type="range" min={0} max={Math.PI * 2} step={0.01} value={localPhi}
                 onChange={(e) => handleStateChange(localTheta, parseFloat(e.target.value))}
-                className="w-full accent-blue-400" />
+                className="w-full accent-blue-400" data-testid="input-bloch-phi" />
             </div>
           )}
         </div>

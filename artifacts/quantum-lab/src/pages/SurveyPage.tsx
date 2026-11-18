@@ -1,4 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  getGetMyClassroomAssessmentsQueryKey,
+  getSubmitSurveyResponseMutationOptions,
+  useGetMyClassroomAssessments,
+  useSubmitSurveyResponse,
+} from "@workspace/api-client-react";
+import type { StudentSurvey, SurveyResponseInput } from "@workspace/api-client-react";
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 
@@ -12,9 +20,32 @@ interface SurveyData {
 }
 
 export default function SurveyPage({ onClose }: { onClose?: () => void }) {
-  const { language } = useApp();
+  const { language, sessionCode, clientName, participantId } = useApp();
   const isRTL = language === "ar";
+  const queryClient = useQueryClient();
   const [submitted, setSubmitted] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [savedResponse, setSavedResponse] = useState<StudentSurvey | null>(null);
+  const initializedRef = useRef(false);
+  const assessments = useGetMyClassroomAssessments(sessionCode ?? "", {
+    query: {
+      enabled: !!sessionCode && !!participantId,
+      queryKey: getGetMyClassroomAssessmentsQueryKey(sessionCode ?? ""),
+    },
+    request: { headers: { participantId: participantId ?? "" } },
+  });
+  const saveSurvey = useSubmitSurveyResponse({
+    mutation: getSubmitSurveyResponseMutationOptions({
+      mutation: {
+        onSuccess: (response) => {
+          setSavedResponse(response);
+          setSubmitted(true);
+          setEditing(false);
+          if (sessionCode && participantId) void queryClient.invalidateQueries({ queryKey: getGetMyClassroomAssessmentsQueryKey(sessionCode) });
+        },
+      },
+    }),
+  });
   const [data, setData] = useState<SurveyData>({
     overallRating: 0,
     difficulty: 3,
@@ -27,7 +58,23 @@ export default function SurveyPage({ onClose }: { onClose?: () => void }) {
   const set = (key: keyof SurveyData, value: string | number) =>
     setData((d) => ({ ...d, [key]: value }));
 
-  if (submitted) {
+  useEffect(() => {
+    const response = assessments.data?.surveyResponse;
+    if (!response || initializedRef.current) return;
+    initializedRef.current = true;
+    setSavedResponse(response);
+    setSubmitted(true);
+    setData({
+      overallRating: response.overallRating,
+      difficulty: response.difficulty,
+      mostInteresting: response.mostInteresting,
+      leastClear: response.leastClear,
+      wouldRecommend: response.wouldRecommend,
+      comments: response.comments,
+    });
+  }, [assessments.data]);
+
+  if (submitted && !editing) {
     return (
       <div className="flex flex-col items-center justify-center min-h-96 p-8 text-center" dir={isRTL ? "rtl" : "ltr"}>
         <div
@@ -44,6 +91,15 @@ export default function SurveyPage({ onClose }: { onClose?: () => void }) {
         <p className="text-sm" style={{ color: "#7c6fcd" }}>
           {language === "en" ? "Your feedback helps improve Quantum Lab for future students." : "ملاحظاتك تساعد على تحسين مختبر الكم للطلاب القادمين."}
         </p>
+        {savedResponse && <div className="mt-4 rounded-2xl p-4 text-start w-full max-w-sm" style={{ background: "white", border: "2px solid #ded6eb" }} data-testid="panel-saved-survey-response">
+          <p className="text-xs font-bold" style={{ color: "#6b5d93" }}>{language === "en" ? "Your saved response" : "إجابتك المحفوظة"}</p>
+          <p className="mt-2 text-sm font-black" style={{ color: "#2e2552" }}>{language === "en" ? "Rating" : "التقييم"}: {savedResponse.overallRating} / 5</p>
+          <p className="mt-1 text-xs" style={{ color: "#766d96" }}>{language === "en" ? "Most interesting" : "الأكثر إثارة"}: {savedResponse.mostInteresting || "—"}</p>
+          <p className="mt-1 text-xs" style={{ color: "#766d96" }}>{new Date(savedResponse.submittedAt).toLocaleDateString(language === "ar" ? "ar" : "en")}</p>
+        </div>}
+        <button onClick={() => { setSubmitted(false); setEditing(true); }} className="mt-4 px-5 py-2 rounded-xl text-sm font-bold" style={{ background: "#eee8f8", color: "#514277", border: "1px solid #ded6eb" }} data-testid="button-edit-survey">
+          {language === "en" ? "Edit response" : "تعديل الإجابة"}
+        </button>
         {onClose && (
           <button onClick={onClose} className="mt-4 px-6 py-2 rounded-xl text-sm font-bold"
             style={{ background: "#c5b8f5", color: "#1a0f6e" }}>
@@ -76,6 +132,11 @@ export default function SurveyPage({ onClose }: { onClose?: () => void }) {
 
   return (
     <div className="p-5 max-w-xl mx-auto" dir={isRTL ? "rtl" : "ltr"}>
+      {assessments.isLoading && <div className="mb-4 rounded-xl p-3 text-xs" style={{ background: "white", border: "1px solid #ded6eb", color: "#766d96" }} data-testid="status-survey-loading">{language === "en" ? "Checking for your saved response…" : "جارٍ التحقق من إجابتك المحفوظة…"}</div>}
+      {assessments.isError && <div className="mb-4 rounded-xl p-3 flex items-center justify-between text-xs" style={{ background: "#fff0f2", border: "1px solid #f0cad2", color: "#8a4052" }} role="alert" data-testid="status-survey-load-error">
+        <span>{language === "en" ? "Could not load your saved response." : "تعذر تحميل إجابتك المحفوظة."}</span>
+        <button onClick={() => void assessments.refetch()} className="underline font-bold" data-testid="button-retry-load-survey">{language === "en" ? "Retry" : "إعادة المحاولة"}</button>
+      </div>}
       <div className="mb-5">
         <h2 className="text-2xl font-black" style={{ color: "#1a0f6e" }}>
           {t(language, "survey")}
@@ -96,8 +157,10 @@ export default function SurveyPage({ onClose }: { onClose?: () => void }) {
                 onClick={() => set("overallRating", star)}
                 className="text-2xl transition-all"
                 style={{ opacity: data.overallRating >= star ? 1 : 0.3 }}
+                aria-label={`${star} / 5`}
+                data-testid={`button-survey-rating-${star}`}
               >
-                ⭐
+                <span aria-hidden="true" className="inline-block w-5 h-5 rounded-sm" style={{ background: data.overallRating >= star ? "#d9a84b" : "#e8e3ee", transform: "rotate(45deg)" }} />
               </button>
             ))}
           </div>
@@ -115,6 +178,7 @@ export default function SurveyPage({ onClose }: { onClose?: () => void }) {
                 <button
                   key={v}
                   onClick={() => set("difficulty", Number(v))}
+                  data-testid={`button-survey-difficulty-${v}`}
                   className="flex-1 py-2 rounded-xl text-xs font-bold transition-all"
                   style={{
                     background: data.difficulty === Number(v) ? "#c5b8f5" : "#f5f0ff",
@@ -137,6 +201,7 @@ export default function SurveyPage({ onClose }: { onClose?: () => void }) {
               <button
                 key={topic}
                 onClick={() => set("mostInteresting", topic)}
+                data-testid={`button-survey-interest-${topic.toLowerCase().replaceAll(" ", "-")}`}
                 className="px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
                 style={{
                   background: data.mostInteresting === topic ? "#a8d8f5" : "#eef8ff",
@@ -158,6 +223,7 @@ export default function SurveyPage({ onClose }: { onClose?: () => void }) {
               <button
                 key={topic}
                 onClick={() => set("leastClear", topic)}
+                data-testid={`button-survey-unclear-${topic.toLowerCase().replaceAll(" ", "-")}`}
                 className="px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
                 style={{
                   background: data.leastClear === topic ? "#f5a8c0" : "#fff0f4",
@@ -183,6 +249,7 @@ export default function SurveyPage({ onClose }: { onClose?: () => void }) {
               <button
                 key={v}
                 onClick={() => set("wouldRecommend", v)}
+                data-testid={`button-survey-recommend-${v}`}
                 className="flex-1 py-2 rounded-xl text-xs font-bold transition-all"
                 style={{
                   background: data.wouldRecommend === v ? "#c5b8f5" : "#f5f0ff",
@@ -204,6 +271,8 @@ export default function SurveyPage({ onClose }: { onClose?: () => void }) {
           <textarea
             value={data.comments}
             onChange={(e) => set("comments", e.target.value)}
+            maxLength={1000}
+            data-testid="input-survey-comments"
             dir={isRTL ? "rtl" : "ltr"}
             rows={3}
             placeholder={language === "en" ? "Your thoughts..." : "أفكارك..."}
@@ -214,12 +283,28 @@ export default function SurveyPage({ onClose }: { onClose?: () => void }) {
       </div>
 
       <button
-        onClick={() => setSubmitted(true)}
+        onClick={() => {
+          if (!sessionCode || !participantId || data.overallRating < 1 || !data.wouldRecommend) return;
+          const payload: SurveyResponseInput = {
+            participantId,
+            overallRating: data.overallRating,
+            difficulty: data.difficulty,
+            mostInteresting: data.mostInteresting.slice(0, 80),
+            leastClear: data.leastClear.slice(0, 80),
+            wouldRecommend: data.wouldRecommend as SurveyResponseInput["wouldRecommend"],
+            comments: data.comments.slice(0, 1000),
+          };
+          saveSurvey.mutate({ sessionCode, data: payload });
+        }}
+        disabled={saveSurvey.isPending || !participantId || data.overallRating < 1 || !data.wouldRecommend}
         className="w-full mt-5 py-3 rounded-2xl font-black text-sm transition-all"
         style={{ background: "#c5b8f5", color: "#1a0f6e" }}
+        data-testid="button-submit-survey"
       >
-        {t(language, "submitSurvey")}
+        {saveSurvey.isPending ? (language === "en" ? "Saving…" : "جارٍ الحفظ…") : t(language, "submitSurvey")}
       </button>
+      {!participantId && <p className="mt-2 text-center text-xs" style={{ color: "#8b829a" }} data-testid="status-survey-identity">{language === "en" ? "Your classroom identity is connecting before this can be saved." : "جارٍ الاتصال بهويتك في الفصل قبل الحفظ."}</p>}
+      {saveSurvey.isError && <p className="mt-2 text-center text-xs font-bold" style={{ color: "#a14258" }} role="alert" data-testid="status-survey-save-error">{language === "en" ? "Could not save your response. Please try again." : "تعذر حفظ إجابتك. حاول مرة أخرى."}</p>}
     </div>
   );
 }

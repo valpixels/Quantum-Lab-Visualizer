@@ -35,6 +35,7 @@ export interface PendingJoin {
   role: Role;
   name: string;
   sessionCode: string;
+  participantId: string;
   teacherAccessCode?: string;
   synced: boolean;
 }

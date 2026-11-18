@@ -5,18 +5,35 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  ActiveClassroomPoll,
+  ClassroomAssessmentSummary,
+  ClassroomPoll,
+  ClassroomPollInput,
+  ClassroomPollResponseInput,
+  ClassroomPollResponseReceipt,
+  ClassroomPollResults,
+  HealthStatus,
+  MyAssessmentsResponse,
+  QuizResultInput,
+  QuizScore,
+  StudentSurvey,
+  SurveyResponseInput,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +109,781 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Save a student's quiz result
+ */
+export const getSubmitQuizResultUrl = (sessionCode: string) => {
+  return `/api/classrooms/${sessionCode}/quiz-results`;
+};
+
+export const submitQuizResult = async (
+  sessionCode: string,
+  quizResultInput: QuizResultInput,
+  options?: RequestInit,
+): Promise<QuizScore> => {
+  return customFetch<QuizScore>(getSubmitQuizResultUrl(sessionCode), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(quizResultInput),
+  });
+};
+
+export const getSubmitQuizResultMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitQuizResult>>,
+    TError,
+    { sessionCode: string; data: BodyType<QuizResultInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitQuizResult>>,
+  TError,
+  { sessionCode: string; data: BodyType<QuizResultInput> },
+  TContext
+> => {
+  const mutationKey = ["submitQuizResult"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitQuizResult>>,
+    { sessionCode: string; data: BodyType<QuizResultInput> }
+  > = (props) => {
+    const { sessionCode, data } = props ?? {};
+
+    return submitQuizResult(sessionCode, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitQuizResultMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitQuizResult>>
+>;
+export type SubmitQuizResultMutationBody = BodyType<QuizResultInput>;
+export type SubmitQuizResultMutationError = ErrorType<void>;
+
+/**
+ * @summary Save a student's quiz result
+ */
+export const useSubmitQuizResult = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitQuizResult>>,
+    TError,
+    { sessionCode: string; data: BodyType<QuizResultInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof submitQuizResult>>,
+  TError,
+  { sessionCode: string; data: BodyType<QuizResultInput> },
+  TContext
+> => {
+  return useMutation(getSubmitQuizResultMutationOptions(options));
+};
+
+/**
+ * @summary Save a student's survey response
+ */
+export const getSubmitSurveyResponseUrl = (sessionCode: string) => {
+  return `/api/classrooms/${sessionCode}/surveys`;
+};
+
+export const submitSurveyResponse = async (
+  sessionCode: string,
+  surveyResponseInput: SurveyResponseInput,
+  options?: RequestInit,
+): Promise<StudentSurvey> => {
+  return customFetch<StudentSurvey>(getSubmitSurveyResponseUrl(sessionCode), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(surveyResponseInput),
+  });
+};
+
+export const getSubmitSurveyResponseMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitSurveyResponse>>,
+    TError,
+    { sessionCode: string; data: BodyType<SurveyResponseInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitSurveyResponse>>,
+  TError,
+  { sessionCode: string; data: BodyType<SurveyResponseInput> },
+  TContext
+> => {
+  const mutationKey = ["submitSurveyResponse"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitSurveyResponse>>,
+    { sessionCode: string; data: BodyType<SurveyResponseInput> }
+  > = (props) => {
+    const { sessionCode, data } = props ?? {};
+
+    return submitSurveyResponse(sessionCode, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitSurveyResponseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitSurveyResponse>>
+>;
+export type SubmitSurveyResponseMutationBody = BodyType<SurveyResponseInput>;
+export type SubmitSurveyResponseMutationError = ErrorType<void>;
+
+/**
+ * @summary Save a student's survey response
+ */
+export const useSubmitSurveyResponse = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitSurveyResponse>>,
+    TError,
+    { sessionCode: string; data: BodyType<SurveyResponseInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof submitSurveyResponse>>,
+  TError,
+  { sessionCode: string; data: BodyType<SurveyResponseInput> },
+  TContext
+> => {
+  return useMutation(getSubmitSurveyResponseMutationOptions(options));
+};
+
+/**
+ * @summary Get the current student's saved results
+ */
+export const getGetMyClassroomAssessmentsUrl = (sessionCode: string) => {
+  return `/api/classrooms/${sessionCode}/assessments/me`;
+};
+
+export const getMyClassroomAssessments = async (
+  sessionCode: string,
+  options?: RequestInit,
+): Promise<MyAssessmentsResponse> => {
+  return customFetch<MyAssessmentsResponse>(
+    getGetMyClassroomAssessmentsUrl(sessionCode),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetMyClassroomAssessmentsQueryKey = (sessionCode: string) => {
+  return [`/api/classrooms/${sessionCode}/assessments/me`] as const;
+};
+
+export const getGetMyClassroomAssessmentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyClassroomAssessments>>,
+  TError = ErrorType<void>,
+>(
+  sessionCode: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getMyClassroomAssessments>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetMyClassroomAssessmentsQueryKey(sessionCode);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getMyClassroomAssessments>>
+  > = ({ signal }) =>
+    getMyClassroomAssessments(sessionCode, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!sessionCode,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMyClassroomAssessments>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetMyClassroomAssessmentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyClassroomAssessments>>
+>;
+export type GetMyClassroomAssessmentsQueryError = ErrorType<void>;
+
+/**
+ * @summary Get the current student's saved results
+ */
+
+export function useGetMyClassroomAssessments<
+  TData = Awaited<ReturnType<typeof getMyClassroomAssessments>>,
+  TError = ErrorType<void>,
+>(
+  sessionCode: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getMyClassroomAssessments>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetMyClassroomAssessmentsQueryOptions(
+    sessionCode,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get classroom assessment results
+ */
+export const getGetClassroomAssessmentSummaryUrl = (sessionCode: string) => {
+  return `/api/classrooms/${sessionCode}/assessments/summary`;
+};
+
+export const getClassroomAssessmentSummary = async (
+  sessionCode: string,
+  options?: RequestInit,
+): Promise<ClassroomAssessmentSummary> => {
+  return customFetch<ClassroomAssessmentSummary>(
+    getGetClassroomAssessmentSummaryUrl(sessionCode),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetClassroomAssessmentSummaryQueryKey = (
+  sessionCode: string,
+) => {
+  return [`/api/classrooms/${sessionCode}/assessments/summary`] as const;
+};
+
+export const getGetClassroomAssessmentSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getClassroomAssessmentSummary>>,
+  TError = ErrorType<void>,
+>(
+  sessionCode: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getClassroomAssessmentSummary>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetClassroomAssessmentSummaryQueryKey(sessionCode);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getClassroomAssessmentSummary>>
+  > = ({ signal }) =>
+    getClassroomAssessmentSummary(sessionCode, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!sessionCode,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getClassroomAssessmentSummary>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetClassroomAssessmentSummaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getClassroomAssessmentSummary>>
+>;
+export type GetClassroomAssessmentSummaryQueryError = ErrorType<void>;
+
+/**
+ * @summary Get classroom assessment results
+ */
+
+export function useGetClassroomAssessmentSummary<
+  TData = Awaited<ReturnType<typeof getClassroomAssessmentSummary>>,
+  TError = ErrorType<void>,
+>(
+  sessionCode: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getClassroomAssessmentSummary>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetClassroomAssessmentSummaryQueryOptions(
+    sessionCode,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Start a classroom poll
+ */
+export const getCreateClassroomPollUrl = (sessionCode: string) => {
+  return `/api/classrooms/${sessionCode}/polls`;
+};
+
+export const createClassroomPoll = async (
+  sessionCode: string,
+  classroomPollInput: ClassroomPollInput,
+  options?: RequestInit,
+): Promise<ClassroomPoll> => {
+  return customFetch<ClassroomPoll>(getCreateClassroomPollUrl(sessionCode), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(classroomPollInput),
+  });
+};
+
+export const getCreateClassroomPollMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createClassroomPoll>>,
+    TError,
+    { sessionCode: string; data: BodyType<ClassroomPollInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createClassroomPoll>>,
+  TError,
+  { sessionCode: string; data: BodyType<ClassroomPollInput> },
+  TContext
+> => {
+  const mutationKey = ["createClassroomPoll"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createClassroomPoll>>,
+    { sessionCode: string; data: BodyType<ClassroomPollInput> }
+  > = (props) => {
+    const { sessionCode, data } = props ?? {};
+
+    return createClassroomPoll(sessionCode, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateClassroomPollMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createClassroomPoll>>
+>;
+export type CreateClassroomPollMutationBody = BodyType<ClassroomPollInput>;
+export type CreateClassroomPollMutationError = ErrorType<void>;
+
+/**
+ * @summary Start a classroom poll
+ */
+export const useCreateClassroomPoll = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createClassroomPoll>>,
+    TError,
+    { sessionCode: string; data: BodyType<ClassroomPollInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createClassroomPoll>>,
+  TError,
+  { sessionCode: string; data: BodyType<ClassroomPollInput> },
+  TContext
+> => {
+  return useMutation(getCreateClassroomPollMutationOptions(options));
+};
+
+/**
+ * @summary Get the active classroom poll
+ */
+export const getGetActiveClassroomPollUrl = (sessionCode: string) => {
+  return `/api/classrooms/${sessionCode}/polls/active`;
+};
+
+export const getActiveClassroomPoll = async (
+  sessionCode: string,
+  options?: RequestInit,
+): Promise<ActiveClassroomPoll> => {
+  return customFetch<ActiveClassroomPoll>(
+    getGetActiveClassroomPollUrl(sessionCode),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetActiveClassroomPollQueryKey = (sessionCode: string) => {
+  return [`/api/classrooms/${sessionCode}/polls/active`] as const;
+};
+
+export const getGetActiveClassroomPollQueryOptions = <
+  TData = Awaited<ReturnType<typeof getActiveClassroomPoll>>,
+  TError = ErrorType<void>,
+>(
+  sessionCode: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getActiveClassroomPoll>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetActiveClassroomPollQueryKey(sessionCode);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getActiveClassroomPoll>>
+  > = ({ signal }) =>
+    getActiveClassroomPoll(sessionCode, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!sessionCode,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getActiveClassroomPoll>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetActiveClassroomPollQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getActiveClassroomPoll>>
+>;
+export type GetActiveClassroomPollQueryError = ErrorType<void>;
+
+/**
+ * @summary Get the active classroom poll
+ */
+
+export function useGetActiveClassroomPoll<
+  TData = Awaited<ReturnType<typeof getActiveClassroomPoll>>,
+  TError = ErrorType<void>,
+>(
+  sessionCode: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getActiveClassroomPoll>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetActiveClassroomPollQueryOptions(
+    sessionCode,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Save a student's poll response
+ */
+export const getSubmitClassroomPollResponseUrl = (
+  sessionCode: string,
+  pollId: string,
+) => {
+  return `/api/classrooms/${sessionCode}/polls/${pollId}/responses`;
+};
+
+export const submitClassroomPollResponse = async (
+  sessionCode: string,
+  pollId: string,
+  classroomPollResponseInput: ClassroomPollResponseInput,
+  options?: RequestInit,
+): Promise<ClassroomPollResponseReceipt> => {
+  return customFetch<ClassroomPollResponseReceipt>(
+    getSubmitClassroomPollResponseUrl(sessionCode, pollId),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(classroomPollResponseInput),
+    },
+  );
+};
+
+export const getSubmitClassroomPollResponseMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitClassroomPollResponse>>,
+    TError,
+    {
+      sessionCode: string;
+      pollId: string;
+      data: BodyType<ClassroomPollResponseInput>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitClassroomPollResponse>>,
+  TError,
+  {
+    sessionCode: string;
+    pollId: string;
+    data: BodyType<ClassroomPollResponseInput>;
+  },
+  TContext
+> => {
+  const mutationKey = ["submitClassroomPollResponse"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitClassroomPollResponse>>,
+    {
+      sessionCode: string;
+      pollId: string;
+      data: BodyType<ClassroomPollResponseInput>;
+    }
+  > = (props) => {
+    const { sessionCode, pollId, data } = props ?? {};
+
+    return submitClassroomPollResponse(
+      sessionCode,
+      pollId,
+      data,
+      requestOptions,
+    );
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitClassroomPollResponseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitClassroomPollResponse>>
+>;
+export type SubmitClassroomPollResponseMutationBody =
+  BodyType<ClassroomPollResponseInput>;
+export type SubmitClassroomPollResponseMutationError = ErrorType<void>;
+
+/**
+ * @summary Save a student's poll response
+ */
+export const useSubmitClassroomPollResponse = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitClassroomPollResponse>>,
+    TError,
+    {
+      sessionCode: string;
+      pollId: string;
+      data: BodyType<ClassroomPollResponseInput>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof submitClassroomPollResponse>>,
+  TError,
+  {
+    sessionCode: string;
+    pollId: string;
+    data: BodyType<ClassroomPollResponseInput>;
+  },
+  TContext
+> => {
+  return useMutation(getSubmitClassroomPollResponseMutationOptions(options));
+};
+
+/**
+ * @summary Get responses to a classroom poll
+ */
+export const getGetClassroomPollResultsUrl = (
+  sessionCode: string,
+  pollId: string,
+) => {
+  return `/api/classrooms/${sessionCode}/polls/${pollId}/results`;
+};
+
+export const getClassroomPollResults = async (
+  sessionCode: string,
+  pollId: string,
+  options?: RequestInit,
+): Promise<ClassroomPollResults> => {
+  return customFetch<ClassroomPollResults>(
+    getGetClassroomPollResultsUrl(sessionCode, pollId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetClassroomPollResultsQueryKey = (
+  sessionCode: string,
+  pollId: string,
+) => {
+  return [`/api/classrooms/${sessionCode}/polls/${pollId}/results`] as const;
+};
+
+export const getGetClassroomPollResultsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getClassroomPollResults>>,
+  TError = ErrorType<void>,
+>(
+  sessionCode: string,
+  pollId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getClassroomPollResults>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetClassroomPollResultsQueryKey(sessionCode, pollId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getClassroomPollResults>>
+  > = ({ signal }) =>
+    getClassroomPollResults(sessionCode, pollId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!(sessionCode && pollId),
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getClassroomPollResults>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetClassroomPollResultsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getClassroomPollResults>>
+>;
+export type GetClassroomPollResultsQueryError = ErrorType<void>;
+
+/**
+ * @summary Get responses to a classroom poll
+ */
+
+export function useGetClassroomPollResults<
+  TData = Awaited<ReturnType<typeof getClassroomPollResults>>,
+  TError = ErrorType<void>,
+>(
+  sessionCode: string,
+  pollId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getClassroomPollResults>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetClassroomPollResultsQueryOptions(
+    sessionCode,
+    pollId,
+    options,
+  );
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

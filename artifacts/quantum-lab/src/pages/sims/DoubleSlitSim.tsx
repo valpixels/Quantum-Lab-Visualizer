@@ -88,7 +88,7 @@ export default function DoubleSlitSim({ language = "en" }: { language?: string }
       ctx.fillStyle = "#f59e0b";
       ctx.font = "bold 9px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("👁 detector", BARRIER_X + 5, 14);
+      ctx.fillText("detector", BARRIER_X + 5, 14);
       ctx.restore();
     }
 
@@ -218,7 +218,7 @@ export default function DoubleSlitSim({ language = "en" }: { language?: string }
           className="px-4 py-2 rounded-xl text-sm font-black transition-all"
           style={{ background: detector ? "#fde68a" : "#e0e7ff", color: "#1a0f6e", border: `2px solid ${detector ? "#f59e0b" : "#c5b8f5"}` }}
         >
-          {detector ? (en ? "👁 Detector ON" : "👁 الكاشف: مفعّل") : (en ? "🚫 Detector OFF" : "🚫 الكاشف: معطّل")}
+          {detector ? (en ? "Detector ON" : "الكاشف: مفعّل") : (en ? "Detector OFF" : "الكاشف: معطّل")}
         </button>
 
         <button
@@ -243,11 +243,11 @@ export default function DoubleSlitSim({ language = "en" }: { language?: string }
 
       <div className="grid grid-cols-2 gap-3 text-xs">
         <div className="p-3 rounded-xl" style={{ background: "#e0e7ff", border: "2px solid #c5b8f5" }}>
-          <p className="font-black mb-1" style={{ color: "#1a0f6e" }}>{en ? "🌊 No detector (interference)" : "🌊 بدون كاشف (تداخل)"}</p>
+          <p className="font-black mb-1" style={{ color: "#1a0f6e" }}>{en ? "No detector (interference)" : "بدون كاشف (تداخل)"}</p>
           <p style={{ color: "#3a2a6e" }}>{en ? "Electron acts as a wave — multiple fringes form." : "الإلكترون يتصرف كموجة — تتشكل خطوط تداخل متعددة."}</p>
         </div>
         <div className="p-3 rounded-xl" style={{ background: "#fef3c7", border: "2px solid #fde68a" }}>
-          <p className="font-black mb-1" style={{ color: "#1a0f6e" }}>{en ? "👁 Detector ON (particle)" : "👁 الكاشف مفعّل (جسيم)"}</p>
+          <p className="font-black mb-1" style={{ color: "#1a0f6e" }}>{en ? "Detector ON (particle)" : "الكاشف مفعّل (جسيم)"}</p>
           <p style={{ color: "#3a2a6e" }}>{en ? "Knowing which slit collapses the wavefunction — two humps." : "معرفة الشق ينهار الدالة الموجية — قمتان فقط."}</p>
         </div>
       </div>

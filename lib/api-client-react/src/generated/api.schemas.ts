@@ -8,3 +8,183 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface QuizResultInput {
+  participantId: string;
+  /**
+   * @minLength 1
+   * @maxLength 32
+   */
+  studentName: string;
+  /**
+   * @minLength 1
+   * @maxLength 120
+   */
+  lessonId: string;
+  /** @minimum 0 */
+  score: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  total: number;
+}
+
+export interface QuizScore {
+  lessonId: string;
+  studentName: string;
+  score: number;
+  total: number;
+  submittedAt: string;
+}
+
+export type SurveyResponseInputWouldRecommend =
+  (typeof SurveyResponseInputWouldRecommend)[keyof typeof SurveyResponseInputWouldRecommend];
+
+export const SurveyResponseInputWouldRecommend = {
+  yes: "yes",
+  maybe: "maybe",
+  no: "no",
+} as const;
+
+export interface SurveyResponseInput {
+  participantId: string;
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  overallRating: number;
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  difficulty: number;
+  /** @maxLength 80 */
+  mostInteresting: string;
+  /** @maxLength 80 */
+  leastClear: string;
+  wouldRecommend: SurveyResponseInputWouldRecommend;
+  /** @maxLength 1000 */
+  comments: string;
+}
+
+export type StudentSurveyWouldRecommend =
+  (typeof StudentSurveyWouldRecommend)[keyof typeof StudentSurveyWouldRecommend];
+
+export const StudentSurveyWouldRecommend = {
+  yes: "yes",
+  maybe: "maybe",
+  no: "no",
+} as const;
+
+export interface StudentSurvey {
+  overallRating: number;
+  difficulty: number;
+  mostInteresting: string;
+  leastClear: string;
+  wouldRecommend: StudentSurveyWouldRecommend;
+  comments: string;
+  submittedAt: string;
+}
+
+export interface MyAssessmentsResponse {
+  quizResults: QuizScore[];
+  surveyResponse: StudentSurvey | null;
+}
+
+export interface TopicCount {
+  topic: string;
+  count: number;
+}
+
+export interface SurveyComment {
+  comments: string;
+  submittedAt: string;
+}
+
+export type SurveySummaryRecommendationCounts = {
+  yes: number;
+  maybe: number;
+  no: number;
+};
+
+export interface SurveySummary {
+  responseCount: number;
+  /** @nullable */
+  averageRating: number | null;
+  /** @nullable */
+  averageDifficulty: number | null;
+  recommendationCounts: SurveySummaryRecommendationCounts;
+  mostInteresting: TopicCount[];
+  leastClear: TopicCount[];
+  comments: SurveyComment[];
+}
+
+export interface ClassroomAssessmentSummary {
+  quizResults: QuizScore[];
+  surveySummary: SurveySummary;
+}
+
+export interface ClassroomPollInput {
+  /**
+   * @minLength 1
+   * @maxLength 240
+   */
+  question: string;
+  /**
+   * @minItems 2
+   * @maxItems 5
+   */
+  options: string[];
+}
+
+export interface ClassroomPoll {
+  id: string;
+  question: string;
+  options: string[];
+  createdAt: string;
+}
+
+export interface ActiveClassroomPoll {
+  poll: ClassroomPoll | null;
+  /** @nullable */
+  selectedOptionIndex: number | null;
+}
+
+export interface ClassroomPollResponseInput {
+  participantId: string;
+  /**
+   * @minLength 1
+   * @maxLength 32
+   */
+  studentName: string;
+  /**
+   * @minimum 0
+   * @maximum 4
+   */
+  optionIndex: number;
+}
+
+export interface ClassroomPollResponseReceipt {
+  optionIndex: number;
+  submittedAt: string;
+}
+
+export interface PollOptionCount {
+  optionIndex: number;
+  option: string;
+  count: number;
+}
+
+export interface PollResponseDetail {
+  studentName: string;
+  optionIndex: number;
+  submittedAt: string;
+}
+
+export interface ClassroomPollResults {
+  poll: ClassroomPoll;
+  responseCount: number;
+  optionCounts: PollOptionCount[];
+  responses: PollResponseDetail[];
+}

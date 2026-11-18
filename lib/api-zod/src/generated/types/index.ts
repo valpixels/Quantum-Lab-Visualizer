@@ -6,4 +6,24 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./activeClassroomPoll";
+export * from "./classroomAssessmentSummary";
+export * from "./classroomPoll";
+export * from "./classroomPollInput";
+export * from "./classroomPollResponseInput";
+export * from "./classroomPollResponseReceipt";
+export * from "./classroomPollResults";
 export * from "./healthStatus";
+export * from "./myAssessmentsResponse";
+export * from "./pollOptionCount";
+export * from "./pollResponseDetail";
+export * from "./quizResultInput";
+export * from "./quizScore";
+export * from "./studentSurvey";
+export * from "./studentSurveyWouldRecommend";
+export * from "./surveyComment";
+export * from "./surveyResponseInput";
+export * from "./surveyResponseInputWouldRecommend";
+export * from "./surveySummary";
+export * from "./surveySummaryRecommendationCounts";
+export * from "./topicCount";

@@ -119,7 +119,7 @@ export default function BB84Sim({ language = "en" }: { language?: string }) {
           className="px-4 py-2 rounded-xl text-sm font-black transition-all"
           style={{ background: eavesdrop ? "#fde68a" : "#e0e7ff", color: "#1a0f6e", border: `2px solid ${eavesdrop ? "#f59e0b" : "#c5b8f5"}` }}
         >
-          {eavesdrop ? (en ? "👁 Eve ON (eavesdropping)" : "👁 إيف: تتنصت") : (en ? "🔒 Eve OFF" : "🔒 إيف: معطّلة")}
+          {eavesdrop ? (en ? "Eve ON (eavesdropping)" : "إيف: تتنصت") : (en ? "Eve OFF" : "إيف: معطّلة")}
         </button>
 
         {step === "setup" ? (

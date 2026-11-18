@@ -16,6 +16,28 @@ import {
 } from "@/lib/websocket";
 import { Language } from "@/lib/i18n";
 import { getProgramStartDate, setProgramStartDate, getCurrentDay, TOTAL_DAYS } from "@/lib/lessons";
+import { setTeacherApiToken } from "@/lib/teacher-api-auth";
+
+const PARTICIPANT_ID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function getOrCreateParticipantId(sessionCode: string): string {
+  const storageKey = `quantum-participant-${sessionCode.trim().toUpperCase()}`;
+  try {
+    const storedId = sessionStorage.getItem(storageKey);
+    if (storedId && PARTICIPANT_ID_PATTERN.test(storedId)) return storedId;
+  } catch {
+    // Continue with an in-memory participant ID if storage is unavailable.
+  }
+
+  const participantId = crypto.randomUUID();
+  try {
+    sessionStorage.setItem(storageKey, participantId);
+  } catch {
+    // This visit can still use the generated ID.
+  }
+  return participantId;
+}
 
 export interface BroadcastMessage {
   text: string;
@@ -28,6 +50,7 @@ interface AppState {
   clientId: string | null;
   clientName: string | null;
   sessionCode: string | null;
+  participantId: string | null;
   connected: boolean;
   synced: boolean;
   clients: ClientInfo[];
@@ -69,6 +92,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       clientId: null,
       clientName: null,
       sessionCode: null,
+      participantId: null,
       connected: false,
       synced: false,
       clients: [],
@@ -94,6 +118,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         role: pendingJoin.role,
         name: pendingJoin.name,
         sessionCode: pendingJoin.sessionCode,
+        participantId: pendingJoin.participantId,
         teacherAccessCode: pendingJoin.teacherAccessCode,
         synced: pendingJoin.synced,
       },
@@ -109,6 +134,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
     const onDisconnected = () => {
       setState((s) => ({ ...s, connected: false }));
+      setTeacherApiToken(null);
       if (hasJoinedRef.current) reconnectingRef.current = true;
     };
     const onJoined = (msg: WSMessage) => {
@@ -116,10 +142,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         clientId: string;
         role: Role;
         sessionCode: string;
+        participantId: string;
         synced: boolean;
         teacherState: TeacherState;
         clients: ClientInfo[];
+        teacherApiToken?: string;
       };
+      setTeacherApiToken(payload.teacherApiToken ?? null);
       hasJoinedRef.current = true;
       reconnectingRef.current = false;
       if (retryJoinTimerRef.current) clearTimeout(retryJoinTimerRef.current);
@@ -135,6 +164,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         clientId: payload.clientId,
         role: payload.role,
         sessionCode: payload.sessionCode,
+        participantId: payload.participantId,
         synced: payload.synced,
         teacherState: payload.teacherState,
         clients: payload.clients,
@@ -160,12 +190,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       pendingJoinRef.current = null;
       hasJoinedRef.current = false;
       reconnectingRef.current = false;
+      setTeacherApiToken(null);
       setState((s) => ({
         ...s,
         joinError: payload.reason,
         role: null,
         clientId: null,
         sessionCode: null,
+        participantId: null,
         synced: false,
         clients: [],
       }));
@@ -210,17 +242,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [sendJoin]);
 
   const join = useCallback((role: Role, name: string, sessionCode: string, teacherAccessCode?: string) => {
+    const participantId = getOrCreateParticipantId(sessionCode);
     const pendingJoin: PendingJoin = {
       role,
       name,
       sessionCode,
+      participantId,
       teacherAccessCode,
       synced: role === "student",
     };
     pendingJoinRef.current = pendingJoin;
     hasJoinedRef.current = false;
     reconnectingRef.current = false;
-    setState((s) => ({ ...s, clientName: name, sessionCode, joinError: null }));
+    setTeacherApiToken(null);
+    setState((s) => ({ ...s, clientName: name, sessionCode, participantId, joinError: null }));
     sendJoin(pendingJoin);
   }, [sendJoin]);
 

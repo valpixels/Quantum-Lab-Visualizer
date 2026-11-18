@@ -1,7 +1,7 @@
 import { WebSocketServer, WebSocket } from "ws";
 import { IncomingMessage } from "http";
 import { Server } from "http";
-import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { logger } from "../lib/logger";
 
 const MAX_NAME_LENGTH = 32;
@@ -10,6 +10,8 @@ const MAX_BROADCAST_LENGTH = 500;
 const MAX_MESSAGE_BYTES = 16 * 1024;
 const MIN_TEACHER_CODE_LENGTH = 12;
 const VALID_ROOM_CODE = /^[A-Z0-9-]+$/;
+const VALID_PARTICIPANT_ID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const VALID_ROLES = new Set(["teacher", "student"]);
 const VALID_VIEWS = new Set(["lessons", "bloch", "circuit", "experiments"]);
 const TEACHER_ACCESS_CODE = process.env.TEACHER_ACCESS_CODE?.trim() ?? "";
@@ -21,6 +23,7 @@ interface Client {
   synced: boolean;
   name: string;
   sessionCode: string;
+  participantId: string;
 }
 
 interface TeacherState {
@@ -46,6 +49,7 @@ interface WSMessage {
 interface ClassroomSession {
   clients: Map<string, Client>;
   teacherState: TeacherState;
+  teacherApiTokenHash: Buffer | null;
 }
 
 const sessions = new Map<string, ClassroomSession>();
@@ -125,6 +129,54 @@ function normalizeSessionCode(value: unknown): string | null {
   return normalized;
 }
 
+function normalizeParticipantId(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const normalized = value.trim().toLowerCase();
+  return VALID_PARTICIPANT_ID.test(normalized) ? normalized : null;
+}
+
+function hashTeacherApiToken(token: string): Buffer {
+  return createHash("sha256").update(token).digest();
+}
+
+export function isTeacherApiTokenValid(
+  sessionCodeValue: string,
+  token: string | undefined,
+): boolean {
+  const sessionCode = normalizeSessionCode(sessionCodeValue);
+  if (!sessionCode || !token || token.length > 256) return false;
+  const tokenHash = sessions.get(sessionCode)?.teacherApiTokenHash;
+  return Boolean(
+    tokenHash &&
+      timingSafeEqual(tokenHash, hashTeacherApiToken(token)),
+  );
+}
+
+export function isActiveClassroomMember(
+  sessionCodeValue: string,
+  participantIdValue: string,
+): boolean {
+  const sessionCode = normalizeSessionCode(sessionCodeValue);
+  const participantId = normalizeParticipantId(participantIdValue);
+  if (!sessionCode || !participantId) return false;
+  return Array.from(sessions.get(sessionCode)?.clients.values() ?? []).some(
+    (client) => client.participantId === participantId,
+  );
+}
+
+export function isActiveClassroomStudent(
+  sessionCodeValue: string,
+  participantIdValue: string,
+): boolean {
+  const sessionCode = normalizeSessionCode(sessionCodeValue);
+  const participantId = normalizeParticipantId(participantIdValue);
+  if (!sessionCode || !participantId) return false;
+  return Array.from(sessions.get(sessionCode)?.clients.values() ?? []).some(
+    (client) =>
+      client.role === "student" && client.participantId === participantId,
+  );
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -154,6 +206,7 @@ function getOrCreateSession(sessionCode: string): ClassroomSession {
   const session: ClassroomSession = {
     clients: new Map(),
     teacherState: createTeacherState(),
+    teacherApiTokenHash: null,
   };
   sessions.set(sessionCode, session);
   return session;
@@ -252,6 +305,7 @@ export function setupWebSocketServer(server: Server) {
           const requestedRole = payload.role;
           const name = typeof payload.name === "string" ? payload.name.trim() : "";
           const sessionCode = normalizeSessionCode(payload.sessionCode);
+          const participantId = normalizeParticipantId(payload.participantId);
 
           if (typeof requestedRole !== "string" || !VALID_ROLES.has(requestedRole)) {
             send(ws, {
@@ -276,8 +330,16 @@ export function setupWebSocketServer(server: Server) {
             });
             return;
           }
+          if (!participantId) {
+            send(ws, {
+              type: "join_rejected",
+              payload: { reason: "This browser needs a valid classroom participant ID." },
+            });
+            return;
+          }
 
           let session = sessions.get(sessionCode);
+          let teacherApiToken: string | null = null;
           if (requestedRole === "teacher") {
             if (!TEACHER_ACCESS_CODE || stringLength(TEACHER_ACCESS_CODE) < MIN_TEACHER_CODE_LENGTH) {
               send(ws, {
@@ -303,6 +365,8 @@ export function setupWebSocketServer(server: Server) {
               });
               return;
             }
+            teacherApiToken = randomBytes(32).toString("base64url");
+            session.teacherApiTokenHash = hashTeacherApiToken(teacherApiToken);
           } else if (!session || session.clients.size === 0) {
             send(ws, {
               type: "join_rejected",
@@ -321,6 +385,7 @@ export function setupWebSocketServer(server: Server) {
             synced,
             name,
             sessionCode,
+            participantId,
           };
           session.clients.set(clientId, newClient);
           clients.set(clientId, newClient);
@@ -331,9 +396,11 @@ export function setupWebSocketServer(server: Server) {
               clientId,
               role: newClient.role,
               sessionCode,
+              participantId,
               synced,
               teacherState: session.teacherState,
               clients: getClientList(sessionCode),
+              ...(teacherApiToken ? { teacherApiToken } : {}),
             },
           });
 
@@ -427,6 +494,7 @@ export function setupWebSocketServer(server: Server) {
       const session = sessions.get(c.sessionCode);
       if (!session) return;
       session.clients.delete(clientId);
+      if (c.role === "teacher") session.teacherApiTokenHash = null;
       broadcastToSession(c.sessionCode, {
         type: "client_list_update",
         payload: { clients: getClientList(c.sessionCode) },
