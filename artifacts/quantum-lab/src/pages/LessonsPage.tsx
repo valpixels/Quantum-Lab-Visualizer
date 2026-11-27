@@ -10,8 +10,9 @@ import { useApp } from "@/context/AppContext";
 import { LESSONS, LessonModule, getLessonById } from "@/lib/lessons";
 import { t } from "@/lib/i18n";
 import BlochSphere from "@/components/BlochSphere";
+import LessonPracticeView from "@/components/LessonPracticeView";
 
-type SubView = "content" | "quiz" | "faq";
+type SubView = "content" | "practice" | "quiz" | "faq";
 
 interface LessonsPageProps {
   initialLessonId?: string;
@@ -429,9 +430,10 @@ export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPage
             </span>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            {(["content", "faq", "quiz"] as SubView[]).map((v) => {
+            {(["content", ...(lesson.practice?.length ? ["practice" as const] : []), "faq", "quiz"] as SubView[]).map((v) => {
               const labels: Record<SubView, string> = {
                 content: language === "en" ? "Notes" : "ملاحظات",
+                practice: language === "en" ? "Practice" : "تدريب",
                 faq: t(language, "faq"),
                 quiz: t(language, "quiz"),
               };
@@ -572,6 +574,9 @@ export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPage
           )}
           {subView === "quiz" && <QuizView lesson={lesson} />}
           {subView === "faq" && <FAQView lesson={lesson} />}
+          {subView === "practice" && lesson.practice && (
+            <LessonPracticeView tasks={lesson.practice} language={language} />
+          )}
         </div>
       </div>
     </div>

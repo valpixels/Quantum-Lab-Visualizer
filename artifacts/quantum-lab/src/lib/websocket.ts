@@ -17,6 +17,7 @@ export interface CircuitGate {
   type: string;
   qubit: number;
   step: number;
+  target?: number;
 }
 
 export interface TeacherState {
