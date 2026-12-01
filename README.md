@@ -2,17 +2,30 @@
 
 A classroom module for a computer lab: six short lessons that introduce quantum technology to high-school students, with a Bloch sphere, a circuit lab you can build by dragging or by writing Python-style code, practice tasks that check themselves, and a teacher view of class progress. English and Arabic (right-to-left).
 
-## Run it
+## Run it (3 steps, Windows, macOS or Linux)
 
-```bash
-pnpm install
-# terminal 1: API + WebSocket server (port 8080)
-PORT=8080 TEACHER_PIN=1234 pnpm --filter @workspace/api-server run dev
-# terminal 2: the web app
-PORT=5173 BASE_PATH=/ pnpm --filter @workspace/quantum-lab run dev
+1. Install [Node.js](https://nodejs.org) (version 20 or newer), then install pnpm once: `npm install -g pnpm`
+2. In the project folder: `pnpm install`
+3. Start everything: `pnpm dev`
+
+That starts the server and the web app together and prints the addresses to open:
+
+```
+Open:                         http://localhost:5173
+Students on the same network: http://192.168.x.x:5173
+Teacher PIN: 1234
 ```
 
-Open `http://<teacher-computer-ip>:5173` on every lab computer. The dev server proxies `/api` and `/ws` to the API server (change the target with `API_PROXY_TARGET`), so students only need that one address. On Replit, both services run from the workspace as before.
+Students open the second address on their lab computers, so they only need one link. Press `Ctrl+C` to stop.
+
+To choose your own PIN or ports: `TEACHER_PIN=4821 pnpm dev` on macOS/Linux, or in PowerShell `$env:TEACHER_PIN = "4821"; pnpm dev`. (`API_PORT` and `WEB_PORT` change the ports.) On Replit, both services still run from the workspace as before.
+
+**Troubleshooting**
+- *"No package.json found"*: you are in the wrong folder. A downloaded zip often has a folder inside a folder; `cd` into the one that contains `pnpm-workspace.yaml`.
+- *"pnpm is not recognized"*: run `npm install -g pnpm`, then open a new terminal.
+- *A port is already in use*: close the other copy, or pick other ports with `API_PORT` and `WEB_PORT`.
+
+The two parts can also be run separately: `pnpm --filter @workspace/api-server run dev` and `pnpm --filter @workspace/quantum-lab run dev` (defaults: ports 8080 and 5173).
 
 ### Server settings
 

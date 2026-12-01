@@ -47,6 +47,7 @@ Express 5 backend. Handles REST endpoints and WebSocket connections.
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
+- `pnpm dev` — run the API server and the web app together (works on Windows, macOS and Linux)
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 - `pnpm --filter @workspace/quantum-lab run dev` — run frontend locally
 
