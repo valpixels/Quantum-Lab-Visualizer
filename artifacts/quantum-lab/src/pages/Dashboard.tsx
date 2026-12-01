@@ -2,7 +2,7 @@ import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 import { LESSONS, TOTAL_DAYS } from "@/lib/lessons";
 
-type View = "lessons" | "bloch" | "circuit";
+type View = "lessons" | "bloch" | "circuit" | "experiments";
 
 interface DashboardProps {
   onNavigate: (view: View, lessonId?: string) => void;
@@ -149,7 +149,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
       </div>
 
       {/* Lab cards */}
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         <button
           onClick={() => onNavigate("circuit")}
           className="p-5 rounded-2xl text-start transition-all hover:scale-105"
@@ -195,6 +195,28 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
           </div>
           <div className="text-xs mt-1" style={{ color: "#6b3abf" }}>
             {t(language, "blochSphereDesc")}
+          </div>
+        </button>
+
+        <button
+          onClick={() => onNavigate("experiments")}
+          className="p-5 rounded-2xl text-start transition-all hover:scale-105"
+          style={{ background: "#d8f3e6", border: "2px solid #a8e0c4" }}
+        >
+          <div
+            className="mb-3 w-12 h-12 rounded-xl flex items-center justify-center solid-shadow"
+            style={{ background: "#a8e0c4", border: "2px solid #2f8a62", ["--shadow-color" as string]: "#2f8a62" }}
+          >
+            <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" style={{ color: "#1a0f6e" }}>
+              <path d="M9 3h6M10 3v6.5L4.5 19a1.5 1.5 0 001.3 2.2h12.4a1.5 1.5 0 001.3-2.2L14 9.5V3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M7.5 15h9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </div>
+          <div className="text-lg font-black" style={{ color: "#1a0f6e" }}>
+            {language === "ar" ? "التجارب" : "Experiments"}
+          </div>
+          <div className="text-xs mt-1" style={{ color: "#2f8a62" }}>
+            {language === "ar" ? "الشق المزدوج، بيل، وBB84" : "Double-slit, Bell and BB84 simulations"}
           </div>
         </button>
       </div>

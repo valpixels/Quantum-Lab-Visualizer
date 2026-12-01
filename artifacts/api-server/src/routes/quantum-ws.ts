@@ -20,7 +20,7 @@ interface TeacherState {
   currentLessonId: string | null;
   blochState: { theta: number; phi: number };
   circuitGates: CircuitGate[];
-  activeView: "lessons" | "bloch" | "circuit";
+  activeView: "lessons" | "bloch" | "circuit" | "experiments";
 }
 
 interface QuizResult {
@@ -91,7 +91,7 @@ const MAX_PAYLOAD_BYTES = 64 * 1024;
 
 const GATE_TYPES = new Set(["H", "X", "Y", "Z", "S", "T", "CNOT", "SWAP", "M"]);
 const TWO_QUBIT_TYPES = new Set(["CNOT", "SWAP"]);
-const ACTIVE_VIEWS = new Set(["lessons", "bloch", "circuit"]);
+const ACTIVE_VIEWS = new Set(["lessons", "bloch", "circuit", "experiments"]);
 const ID_PATTERN = /^[a-z0-9-]{1,40}$/;
 const KEY_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
 // No 0/O/1/I so codes are easy to read from a projector.

@@ -7,9 +7,10 @@ import BlochPage from "@/pages/BlochPage";
 import CircuitPage from "@/pages/CircuitPage";
 import SurveyPage from "@/pages/SurveyPage";
 import ClassPage from "@/pages/ClassPage";
+import ExperimentsPage, { SimId } from "@/pages/ExperimentsPage";
 import { TOTAL_DAYS } from "@/lib/lessons";
 
-type View = "home" | "lessons" | "bloch" | "circuit" | "survey" | "class";
+type View = "home" | "lessons" | "bloch" | "circuit" | "experiments" | "survey" | "class";
 
 const HomeIcon = () => (
   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -40,6 +41,12 @@ const CircuitIcon = () => (
     <rect x="7" y="6" width="3" height="4" rx="1" fill="currentColor" stroke="none" opacity="0.7" />
     <rect x="13" y="10" width="3" height="4" rx="1" fill="currentColor" stroke="none" opacity="0.7" />
     <rect x="9" y="14" width="3" height="4" rx="1" fill="currentColor" stroke="none" opacity="0.7" />
+  </svg>
+);
+const ExperimentsIcon = () => (
+  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 3h6M10 3v6.5L4.5 19a1.5 1.5 0 001.3 2.2h12.4a1.5 1.5 0 001.3-2.2L14 9.5V3" />
+    <path d="M7.5 15h9" />
   </svg>
 );
 const ClassIcon = () => (
@@ -139,6 +146,7 @@ export default function AppLayout() {
   const isRTL = language === "ar";
   const [localView, setLocalView] = useState<View>("home");
   const [localLessonId, setLocalLessonId] = useState<string | undefined>();
+  const [experimentSim, setExperimentSim] = useState<SimId>("double-slit");
   const [surveyOpen, setSurveyOpen] = useState(false);
   const [broadcastOpen, setBroadcastOpen] = useState(false);
 
@@ -147,11 +155,13 @@ export default function AppLayout() {
       if (localView === "class") return "class";
       if (teacherState.activeView === "bloch") return "bloch";
       if (teacherState.activeView === "circuit") return "circuit";
+      if (teacherState.activeView === "experiments") return "experiments";
       return localView;
     }
     if (synced) {
       if (teacherState.activeView === "bloch") return "bloch";
       if (teacherState.activeView === "circuit") return "circuit";
+      if (teacherState.activeView === "experiments") return "experiments";
       if (teacherState.currentLessonId) return "lessons";
       return "home";
     }
@@ -160,14 +170,16 @@ export default function AppLayout() {
 
   const isFinalDay = selfTeachingMode && programStartDate && currentDay >= TOTAL_DAYS;
 
-  const handleNavigate = (view: View | "lessons" | "bloch" | "circuit", lessonId?: string) => {
+  const handleNavigate = (view: View | "lessons" | "bloch" | "circuit" | "experiments", lessonId?: string, sim?: SimId) => {
     const v = view as View;
     if (isTeacher && v !== "class") {
       // The class results page is private to the teacher, so students keep seeing what they had.
       if (v === "bloch") updateTeacherState({ activeView: "bloch" });
       else if (v === "circuit") updateTeacherState({ activeView: "circuit" });
+      else if (v === "experiments") updateTeacherState({ activeView: "experiments" });
       else updateTeacherState({ activeView: "lessons" });
     }
+    if (sim) setExperimentSim(sim);
     if (lessonId) {
       setLocalLessonId(lessonId);
       setLocalView("lessons");
@@ -184,6 +196,7 @@ export default function AppLayout() {
     { id: "lessons", icon: <LessonsIcon />, label: t(language, "lessons") },
     { id: "bloch", icon: <BlochIcon />, label: t(language, "blochSphere") },
     { id: "circuit", icon: <CircuitIcon />, label: t(language, "circuitLab") },
+    { id: "experiments", icon: <ExperimentsIcon />, label: language === "ar" ? "التجارب" : "Experiments" },
     ...(isTeacher ? [{ id: "class" as View, icon: <ClassIcon />, label: t(language, "classResults") }] : []),
   ];
 
@@ -209,7 +222,7 @@ export default function AppLayout() {
         <nav className="flex items-center gap-0.5">
           {navTabs.map((tab) => {
             const isActive = displayView === tab.id;
-            const disabled = !isTeacher && synced && (tab.id === "bloch" || tab.id === "circuit" || tab.id === "lessons");
+            const disabled = !isTeacher && synced && (tab.id === "bloch" || tab.id === "circuit" || tab.id === "experiments" || tab.id === "lessons");
             return (
               <button
                 key={tab.id}
@@ -404,6 +417,8 @@ export default function AppLayout() {
           <BlochPage />
         ) : displayView === "circuit" ? (
           <CircuitPage />
+        ) : displayView === "experiments" ? (
+          <ExperimentsPage key={experimentSim} defaultSim={experimentSim} />
         ) : displayView === "class" && isTeacher ? (
           <ClassPage />
         ) : (

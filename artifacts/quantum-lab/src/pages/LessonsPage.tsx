@@ -11,7 +11,7 @@ type SubView = "content" | "practice" | "quiz" | "faq";
 
 interface LessonsPageProps {
   initialLessonId?: string;
-  onNavigate?: (view: "lessons" | "bloch" | "circuit") => void;
+  onNavigate?: (view: "lessons" | "bloch" | "circuit" | "experiments", lessonId?: string, sim?: string) => void;
 }
 
 function QuizView({ lesson }: { lesson: LessonModule }) {
@@ -230,7 +230,13 @@ function PresentationView({ lesson, onClose }: { lesson: LessonModule; onClose: 
   );
 }
 
-export default function LessonsPage({ initialLessonId, onNavigate: _onNavigate }: LessonsPageProps) {
+const LESSON_SIMS: Record<string, { sim: string; label_en: string; label_ar: string }> = {
+  superposition: { sim: "double-slit", label_en: "Try the Double-Slit simulation", label_ar: "جرّب محاكاة الشق المزدوج" },
+  entanglement: { sim: "bell", label_en: "Try the Bell inequality simulation", label_ar: "جرّب محاكاة متراجحة بيل" },
+  cryptography: { sim: "bb84", label_en: "Try the BB84 protocol simulation", label_ar: "جرّب محاكاة بروتوكول BB84" },
+};
+
+export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPageProps) {
   const { language, role, teacherState, updateTeacherState, selfTeachingMode, programStartDate, currentDay } = useApp();
   const isRTL = language === "ar";
   const isTeacher = role === "teacher";
@@ -467,6 +473,16 @@ export default function LessonsPage({ initialLessonId, onNavigate: _onNavigate }
                         );
                       })}
                     </div>
+                  )}
+
+                  {onNavigate && LESSON_SIMS[lesson.id] && sectionIdx === lesson.content.length - 1 && (
+                    <button
+                      onClick={() => onNavigate("experiments", undefined, LESSON_SIMS[lesson.id].sim)}
+                      className="mt-5 px-4 py-2 rounded-xl text-sm font-bold"
+                      style={{ background: "#a8e0c4", color: "#1a0f6e", border: "2px solid #2f8a62" }}
+                    >
+                      {language === "ar" ? LESSON_SIMS[lesson.id].label_ar : LESSON_SIMS[lesson.id].label_en} {isRTL ? "←" : "→"}
+                    </button>
                   )}
 
                   {/* Nav buttons */}
