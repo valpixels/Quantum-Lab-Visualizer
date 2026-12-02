@@ -3,20 +3,24 @@ import { useApp } from "@/context/AppContext";
 import DoubleSlitSim from "@/pages/sims/DoubleSlitSim";
 import BellSim from "@/pages/sims/BellSim";
 import BB84Sim from "@/pages/sims/BB84Sim";
+import BlochPage from "@/pages/BlochPage";
 
-export type SimId = "double-slit" | "bell" | "bb84";
+export type SimId = "double-slit" | "bell" | "bb84" | "bloch";
 
 interface ExperimentsPageProps {
   defaultSim?: SimId;
+  /** Called when the user picks another experiment (the teacher's choice is shared with synced students). */
+  onSimChange?: (sim: SimId) => void;
 }
 
 const SIMS: { id: SimId; icon: string; label: string; label_ar: string; lesson: string; lesson_ar: string }[] = [
   { id: "double-slit", icon: "01", label: "Double-Slit", label_ar: "الشق المزدوج", lesson: "Lesson 2", lesson_ar: "درس 2" },
   { id: "bell", icon: "02", label: "Bell Inequality", label_ar: "متراجحة بيل", lesson: "Lesson 3", lesson_ar: "درس 3" },
   { id: "bb84", icon: "03", label: "BB84 Protocol", label_ar: "بروتوكول BB84", lesson: "Lesson 4", lesson_ar: "درس 4" },
+  { id: "bloch", icon: "ψ", label: "Bloch Sphere", label_ar: "كرة بلوخ", lesson: "Lessons 1 and 5", lesson_ar: "الدرسان 1 و5" },
 ];
 
-export default function ExperimentsPage({ defaultSim = "double-slit" }: ExperimentsPageProps) {
+export default function ExperimentsPage({ defaultSim = "double-slit", onSimChange }: ExperimentsPageProps) {
   const { language } = useApp();
   const isRTL = language === "ar";
   const [activeSim, setActiveSim] = useState<SimId>(defaultSim);
@@ -34,7 +38,7 @@ export default function ExperimentsPage({ defaultSim = "double-slit" }: Experime
           return (
             <button
               key={sim.id}
-              onClick={() => setActiveSim(sim.id)}
+              onClick={() => { setActiveSim(sim.id); onSimChange?.(sim.id); }}
               className="flex flex-col items-start gap-0.5 px-3 py-2.5 rounded-xl transition-all text-start"
               style={{
                 background: isActive ? "#1a0f6e" : "white",
@@ -52,18 +56,14 @@ export default function ExperimentsPage({ defaultSim = "double-slit" }: Experime
           );
         })}
 
-        <div className="mt-auto px-2 pb-2">
-          <div className="text-xs rounded-xl p-2" style={{ background: "#a8f5c8", color: "#065f46" }}>
-            {en ? "✓ Works offline — no WiFi needed" : "✓ يعمل بدون إنترنت"}
-          </div>
-        </div>
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-5">
+      <div className={activeSim === "bloch" ? "flex-1 overflow-y-auto" : "flex-1 overflow-y-auto p-5"}>
         {activeSim === "double-slit" && <DoubleSlitSim language={language} />}
         {activeSim === "bell" && <BellSim language={language} />}
         {activeSim === "bb84" && <BB84Sim language={language} />}
+        {activeSim === "bloch" && <BlochPage />}
       </div>
     </div>
   );

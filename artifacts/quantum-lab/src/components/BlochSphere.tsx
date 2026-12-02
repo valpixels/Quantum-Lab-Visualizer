@@ -58,7 +58,7 @@ export default function BlochSphere({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(45, initialW / initialH, 0.1, 100);
-    camera.position.set(2.5, 1.8, 2.5);
+    camera.position.set(3.1, 2.2, 3.1); // far enough back that the axis labels are never cut off
     camera.lookAt(0, 0, 0);
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.4));

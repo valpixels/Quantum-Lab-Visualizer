@@ -87,7 +87,6 @@ export interface LessonModule {
   topics: string[];
   topics_ar?: string[];
   difficulty: "Beginner" | "Intermediate" | "Advanced";
-  estimatedMinutes: number;
   dayIndex: number;
   isFinalDay?: boolean;
   /** Hands-on tasks that are checked automatically. */

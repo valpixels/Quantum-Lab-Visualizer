@@ -9,7 +9,6 @@ export const lesson1: LessonModule = {
   topics: ["Stern–Gerlach", "Bits vs qubits", "Measurement", "Bloch sphere"],
   topics_ar: ["تجربة شتيرن وغيرلاخ", "البتات والكيوبتات", "القياس", "كرة بلوخ"],
   difficulty: "Beginner",
-  estimatedMinutes: 20,
   dayIndex: 1,
   practice: [
     {

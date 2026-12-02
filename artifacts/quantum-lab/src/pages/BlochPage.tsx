@@ -22,7 +22,7 @@ export default function BlochPage() {
 
   const [localTheta, setLocalTheta] = useState(teacherTheta);
   const [localPhi, setLocalPhi] = useState(teacherPhi);
-  const [dragMode, setDragMode] = useState<"state" | "view">("state");
+  const [dragMode, setDragMode] = useState<"state" | "view">("view");
 
   const displayTheta = synced && !isTeacher ? teacherTheta : localTheta;
   const displayPhi = synced && !isTeacher ? teacherPhi : localPhi;

@@ -9,7 +9,6 @@ export const lesson5: LessonModule = {
   topics: ["Feynman's idea", "Why molecules are hard", "Nitrogen fixation", "VQE", "Drug discovery"],
   topics_ar: ["فكرة فاينمان", "لماذا الجزيئات صعبة", "تثبيت النيتروجين", "VQE", "اكتشاف الأدوية"],
   difficulty: "Intermediate",
-  estimatedMinutes: 25,
   dayIndex: 5,
   practice: [
     {

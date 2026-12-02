@@ -1,6 +1,7 @@
 import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 import { LESSONS, TOTAL_DAYS } from "@/lib/lessons";
+import Doodles from "@/components/Doodles";
 
 type View = "lessons" | "bloch" | "circuit" | "experiments";
 
@@ -36,7 +37,9 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
   };
 
   return (
-    <div className="p-5 max-w-2xl mx-auto" dir={isRTL ? "rtl" : "ltr"}>
+    <div className="relative min-h-full" dir={isRTL ? "rtl" : "ltr"}>
+    <Doodles variant="home" />
+    <div className="relative z-10 p-5 max-w-2xl mx-auto">
       {/* Self-teaching mode banner */}
       {!selfTeachingMode ? (
         <div
@@ -149,7 +152,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
       </div>
 
       {/* Lab cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 gap-4">
         <button
           onClick={() => onNavigate("circuit")}
           className="p-5 rounded-2xl text-start transition-all hover:scale-105"
@@ -176,29 +179,6 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
         </button>
 
         <button
-          onClick={() => onNavigate("bloch")}
-          className="p-5 rounded-2xl text-start transition-all hover:scale-105"
-          style={{ background: "#ddd4f8", border: "2px solid #c5b8f5" }}
-        >
-          <div
-            className="mb-3 w-12 h-12 rounded-xl flex items-center justify-center solid-shadow"
-            style={{ background: "#c5b8f5", border: "2px solid #6b3abf", ["--shadow-color" as string]: "#6b3abf" }}
-          >
-            <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" style={{ color: "#1a0f6e" }}>
-              <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" />
-              <ellipse cx="12" cy="12" rx="9" ry="3.5" stroke="currentColor" strokeWidth="1.2" opacity="0.6" transform="rotate(45 12 12)" />
-              <circle cx="12" cy="12" r="2" fill="currentColor" />
-            </svg>
-          </div>
-          <div className="text-lg font-black" style={{ color: "#1a0f6e" }}>
-            {t(language, "blochSphere")}
-          </div>
-          <div className="text-xs mt-1" style={{ color: "#6b3abf" }}>
-            {t(language, "blochSphereDesc")}
-          </div>
-        </button>
-
-        <button
           onClick={() => onNavigate("experiments")}
           className="p-5 rounded-2xl text-start transition-all hover:scale-105"
           style={{ background: "#d8f3e6", border: "2px solid #a8e0c4" }}
@@ -216,10 +196,11 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
             {language === "ar" ? "التجارب" : "Experiments"}
           </div>
           <div className="text-xs mt-1" style={{ color: "#2f8a62" }}>
-            {language === "ar" ? "الشق المزدوج، بيل، وBB84" : "Double-slit, Bell and BB84 simulations"}
+            {language === "ar" ? "الشق المزدوج، بيل، BB84، وكرة بلوخ" : "Double-slit, Bell, BB84 and the Bloch sphere"}
           </div>
         </button>
       </div>
+    </div>
     </div>
   );
 }

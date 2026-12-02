@@ -10,7 +10,6 @@ export const lesson3: LessonModule = {
   topics: ["Einstein vs Bell", "2^n possibilities", "Bell pair", "Teleportation", "Functions and loops"],
   topics_ar: ["أينشتاين وبيل", "2^n احتمالاً", "زوج بيل", "الانتقال الكمومي", "الدوال والحلقات"],
   difficulty: "Intermediate",
-  estimatedMinutes: 35,
   dayIndex: 3,
   practice: [
     {

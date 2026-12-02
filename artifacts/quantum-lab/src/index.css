@@ -197,3 +197,21 @@
   .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
   .border.active-elevate-2:not(.no-active-interaction-elevate)::after { inset: -1px; }
 }
+
+
+/* Decorative quantum doodles on the home and join screens */
+.doodle {
+  position: absolute;
+  opacity: 0.3;
+  transform: rotate(var(--rot, 0deg));
+  animation: doodle-float 8s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+.doodle svg { width: 100%; height: 100%; display: block; }
+@keyframes doodle-float {
+  0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+  50% { transform: translateY(-8px) rotate(calc(var(--rot, 0deg) + 2deg)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .doodle { animation: none; }
+}

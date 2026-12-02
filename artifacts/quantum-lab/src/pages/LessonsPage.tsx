@@ -6,6 +6,8 @@ import BlochSphere from "@/components/BlochSphere";
 import QuantumCircuit from "@/components/QuantumCircuit";
 import PracticeView from "@/components/PracticeView";
 import LessonText from "@/components/LessonText";
+import PresentationView from "@/components/PresentationView";
+import LessonLinks from "@/components/LessonLinks";
 
 type SubView = "content" | "practice" | "quiz" | "faq";
 
@@ -156,86 +158,6 @@ function FAQView({ lesson }: { lesson: LessonModule }) {
   );
 }
 
-function PresentationView({ lesson, onClose }: { lesson: LessonModule; onClose: () => void }) {
-  const { language } = useApp();
-  const isRTL = language === "ar";
-  const [slide, setSlide] = useState(0);
-  const sections = lesson.content;
-  const current = sections[slide];
-
-  const title = language === "ar" && current.title_ar ? current.title_ar : current.title;
-  const body = language === "ar" && current.body_ar ? current.body_ar : current.body;
-
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col" style={{ background: "#fce4e4" }} dir={isRTL ? "rtl" : "ltr"}>
-      <div className="flex items-center justify-between px-8 py-4 bg-white" style={{ borderBottom: "2px solid #f0b8b8" }}>
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center font-black text-sm" style={{ background: "#c5b8f5", color: "#1a0f6e" }}>
-            {lesson.dayIndex}
-          </div>
-          <span className="font-black text-lg" style={{ color: "#1a0f6e" }}>
-            {language === "ar" && lesson.title_ar ? lesson.title_ar : lesson.title}
-          </span>
-        </div>
-        <div className="flex items-center gap-4">
-          <span className="text-sm font-bold" style={{ color: "#7c6fcd" }}>
-            {slide + 1} / {sections.length}
-          </span>
-          <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center text-xl font-bold" style={{ background: "#f0b8b8", color: "#1a0f6e" }}>×</button>
-        </div>
-      </div>
-
-      <div className="flex-1 flex items-center justify-center p-8">
-        <div className="w-full max-w-3xl rounded-3xl p-10 solid-shadow bg-white" style={{ border: "2px solid #f0b8b8", minHeight: "60vh" }}>
-          <div className="px-3 py-1 rounded-full text-xs font-black inline-block mb-6" style={{ background: "#fce4e4", color: "#1a0f6e" }}>
-            {slide + 1} / {sections.length}
-          </div>
-          <h2 className="text-3xl font-black mb-6" style={{ color: "#1a0f6e" }}>{title}</h2>
-          <div className="flex gap-6">
-            <LessonText text={body} className="flex-1 text-base leading-relaxed" style={{ color: "#3a2a6e" }} />
-            {current.visualHint === "bloch" && current.blochState && (
-              <div className="w-64 h-64 rounded-2xl overflow-hidden shrink-0" style={{ background: "#f5f0ff", border: "2px solid #c5b8f5" }}>
-                <BlochSphere theta={current.blochState.theta} phi={current.blochState.phi} interactive={false} />
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between px-8 py-4 bg-white" style={{ borderTop: "2px solid #f0b8b8" }}>
-        <button onClick={() => setSlide((s) => Math.max(0, s - 1))} disabled={slide === 0}
-          className="px-5 py-2 rounded-xl font-bold text-sm disabled:opacity-30"
-          style={{ background: "#fce4e4", color: "#1a0f6e" }}>
-          {isRTL ? "→" : "←"} {t(language, "prevSection")}
-        </button>
-        <div className="flex gap-2">
-          {sections.map((_, i) => (
-            <button key={i} onClick={() => setSlide(i)} className="w-2.5 h-2.5 rounded-full transition-all"
-              style={{ background: i === slide ? "#1a0f6e" : "#c5b8f5" }} />
-          ))}
-        </div>
-        {slide < sections.length - 1 ? (
-          <button onClick={() => setSlide((s) => s + 1)} className="px-5 py-2 rounded-xl font-bold text-sm"
-            style={{ background: "#1a0f6e", color: "white" }}>
-            {t(language, "nextSection")} {isRTL ? "←" : "→"}
-          </button>
-        ) : (
-          <button onClick={onClose} className="px-5 py-2 rounded-xl font-bold text-sm"
-            style={{ background: "#c5b8f5", color: "#1a0f6e" }}>
-            {language === "en" ? "End Presentation" : "إنهاء العرض"}
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-const LESSON_SIMS: Record<string, { sim: string; label_en: string; label_ar: string }> = {
-  superposition: { sim: "double-slit", label_en: "Try the Double-Slit simulation", label_ar: "جرّب محاكاة الشق المزدوج" },
-  entanglement: { sim: "bell", label_en: "Try the Bell inequality simulation", label_ar: "جرّب محاكاة متراجحة بيل" },
-  cryptography: { sim: "bb84", label_en: "Try the BB84 protocol simulation", label_ar: "جرّب محاكاة بروتوكول BB84" },
-};
-
 export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPageProps) {
   const { language, role, teacherState, updateTeacherState, selfTeachingMode, programStartDate, currentDay } = useApp();
   const isRTL = language === "ar";
@@ -313,10 +235,6 @@ export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPage
                       : (language === "ar" ? `متاح في اليوم ${l.dayIndex}` : `Available on Day ${l.dayIndex}`)}
                   </div>
                 </div>
-                <div className="text-xs font-medium px-2 py-0.5 rounded-full shrink-0"
-                  style={{ background: isActive ? "#c5b8f5" : bg, color: "#1a0f6e" }}>
-                  {unlocked ? `${l.estimatedMinutes}m` : "—"}
-                </div>
               </button>
             );
           })}
@@ -332,7 +250,13 @@ export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPage
 
   return (
     <div className="flex h-full min-h-0" dir={isRTL ? "rtl" : "ltr"}>
-      {presenting && <PresentationView lesson={lesson} onClose={() => setPresenting(false)} />}
+      {presenting && (
+        <PresentationView
+          lesson={lesson}
+          onClose={() => setPresenting(false)}
+          onOpenLink={(view, sim) => { setPresenting(false); onNavigate?.(view, undefined, sim); }}
+        />
+      )}
 
       {/* Sidebar */}
       <div className="w-52 shrink-0 flex flex-col overflow-y-auto" style={{ background: "#fce4e4", borderInlineEnd: "2px solid #f0b8b8" }}>
@@ -377,9 +301,6 @@ export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPage
           <div className="flex items-center gap-2 min-w-0">
             <span className="font-black text-lg truncate" style={{ color: "#1a0f6e" }}>
               {lesson.dayIndex}. {lessonTitle}
-            </span>
-            <span className="text-xs font-bold px-2 py-0.5 rounded-full shrink-0" style={{ background: "#fce4e4", color: "#7c6fcd" }}>
-              {lesson.estimatedMinutes}m
             </span>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -475,14 +396,8 @@ export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPage
                     </div>
                   )}
 
-                  {onNavigate && LESSON_SIMS[lesson.id] && sectionIdx === lesson.content.length - 1 && (
-                    <button
-                      onClick={() => onNavigate("experiments", undefined, LESSON_SIMS[lesson.id].sim)}
-                      className="mt-5 px-4 py-2 rounded-xl text-sm font-bold"
-                      style={{ background: "#a8e0c4", color: "#1a0f6e", border: "2px solid #2f8a62" }}
-                    >
-                      {language === "ar" ? LESSON_SIMS[lesson.id].label_ar : LESSON_SIMS[lesson.id].label_en} {isRTL ? "←" : "→"}
-                    </button>
+                  {onNavigate && sectionIdx === lesson.content.length - 1 && (
+                    <LessonLinks lessonId={lesson.id} onOpen={(view, sim) => onNavigate(view, undefined, sim)} className="mt-6" />
                   )}
 
                   {/* Nav buttons */}

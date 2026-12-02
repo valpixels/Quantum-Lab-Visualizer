@@ -9,7 +9,6 @@ export const lesson4: LessonModule = {
   topics: ["Harvest now, decrypt later", "RSA and Shor", "BB84 key exchange", "Post-quantum cryptography"],
   topics_ar: ["اجمع الآن وفُكّ لاحقاً", "RSA وشور", "تبادل المفاتيح BB84", "التشفير ما بعد الكمّي"],
   difficulty: "Intermediate",
-  estimatedMinutes: 30,
   dayIndex: 4,
   practice: [
     {

@@ -10,7 +10,6 @@ export const lesson2: LessonModule = {
   topics: ["Quantum gates", "Hadamard", "Interference", "The Z gate", "Your first program", "Loops"],
   topics_ar: ["البوابات الكمومية", "هادامار", "التداخل", "بوابة Z", "برنامجك الأول", "الحلقات"],
   difficulty: "Beginner",
-  estimatedMinutes: 30,
   dayIndex: 2,
   practice: [
     {

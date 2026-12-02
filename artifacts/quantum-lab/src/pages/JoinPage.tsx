@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { t, TranslationKey } from "@/lib/i18n";
+import Doodles from "@/components/Doodles";
 
 const HelpIcon = () => (
   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -60,9 +61,10 @@ export default function JoinPage() {
   const errorText = joinErrorCode ? t(language, `err_${joinErrorCode}` as TranslationKey) : joinError;
 
   return (
-    <div dir={isRTL ? "rtl" : "ltr"} className="min-h-screen flex flex-col" style={{ background: "hsl(350 100% 97%)" }}>
+    <div dir={isRTL ? "rtl" : "ltr"} className="relative min-h-screen flex flex-col overflow-hidden" style={{ background: "hsl(350 100% 97%)" }}>
+      <Doodles variant="login" />
       {/* Top nav with icons */}
-      <nav className="flex items-center justify-between px-6 py-3" style={{ background: "hsl(350 100% 93%)", borderBottom: "1px solid hsl(340 40% 88%)" }}>
+      <nav className="relative flex items-center justify-between px-6 py-3" style={{ background: "hsl(350 100% 93%)", borderBottom: "1px solid hsl(340 40% 88%)" }}>
         <div className="flex items-center gap-2">
           <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" style={{ color: "#1a0f6e" }}>
             <rect x="3" y="3" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.7" />
