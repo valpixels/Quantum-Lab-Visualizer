@@ -10,11 +10,9 @@ const PIN = process.env.TEACHER_PIN || "1234";
 
 const procs = [];
 function start(label, args, env) {
-  const p = spawn("pnpm", args, {
-    env: { ...process.env, ...env },
-    shell: isWin, // lets Windows find pnpm.cmd
-    stdio: ["ignore", "pipe", "pipe"],
-  });
+  const opts = { env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] };
+  // On Windows pnpm is pnpm.cmd, which needs a shell. The arguments are fixed strings from this file.
+  const p = isWin ? spawn(`pnpm ${args.join(" ")}`, { ...opts, shell: true }) : spawn("pnpm", args, opts);
   const pipe = (stream, out) => {
     let buf = "";
     stream.on("data", (d) => {
@@ -56,6 +54,30 @@ function lanAddresses() {
     for (const i of list ?? []) if (i.family === "IPv4" && !i.internal) out.push(i.address);
   }
   return out;
+}
+
+async function portIsFree(port) {
+  const { createServer } = await import("node:net");
+  return new Promise((resolve) => {
+    const srv = createServer();
+    srv.once("error", () => resolve(false));
+    srv.once("listening", () => srv.close(() => resolve(true)));
+    srv.listen(Number(port));
+  });
+}
+
+for (const [name, port] of [["server", API_PORT], ["web app", WEB_PORT]]) {
+  if (!(await portIsFree(port))) {
+    console.error(
+      `\nPort ${port} (${name}) is already in use, most likely by an earlier run that is still open.\n` +
+      "Close the other terminal window, or stop it with:\n" +
+      (isWin
+        ? `  Get-NetTCPConnection -LocalPort ${port} -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }\n`
+        : `  kill $(lsof -ti :${port})\n`) +
+      "Or choose other ports:  API_PORT=9090 WEB_PORT=5200 pnpm dev   (PowerShell: $env:API_PORT=\"9090\"; $env:WEB_PORT=\"5200\"; pnpm dev)\n",
+    );
+    process.exit(1);
+  }
 }
 
 start("server", ["--filter", "@workspace/api-server", "run", "dev"], {

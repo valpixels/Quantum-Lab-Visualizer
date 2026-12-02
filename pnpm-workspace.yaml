@@ -73,6 +73,14 @@ onlyBuiltDependencies:
   - msw
   - unrs-resolver
 
+# pnpm 11 and newer (including 12) use allowBuilds instead of onlyBuiltDependencies.
+# Without it, `pnpm install` stops with ERR_PNPM_IGNORED_BUILDS.
+allowBuilds:
+  '@swc/core': true
+  esbuild: true
+  msw: true
+  unrs-resolver: true
+
 overrides:
   # Exotic platforms are excluded to keep installs small. Windows, macOS and ARM binaries are kept so the app runs on a normal lab computer.
   "esbuild>@esbuild/freebsd-x64": "-"

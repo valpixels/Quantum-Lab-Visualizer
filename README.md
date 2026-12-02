@@ -23,7 +23,8 @@ To choose your own PIN or ports: `TEACHER_PIN=4821 pnpm dev` on macOS/Linux, or 
 **Troubleshooting**
 - *"No package.json found"*: you are in the wrong folder. A downloaded zip often has a folder inside a folder; `cd` into the one that contains `pnpm-workspace.yaml`.
 - *"pnpm is not recognized"*: run `npm install -g pnpm`, then open a new terminal.
-- *A port is already in use*: close the other copy, or pick other ports with `API_PORT` and `WEB_PORT`.
+- *A port is already in use*: an earlier run is still open. Close that terminal window (or press `Ctrl+C` in it). `pnpm dev` prints the command to stop it, and you can pick other ports with `API_PORT` and `WEB_PORT`.
+- *`ERR_PNPM_IGNORED_BUILDS`*: pull the latest version of the project. Its `pnpm-workspace.yaml` now lists the packages allowed to run install scripts.
 
 The two parts can also be run separately: `pnpm --filter @workspace/api-server run dev` and `pnpm --filter @workspace/quantum-lab run dev` (defaults: ports 8080 and 5173).
 
