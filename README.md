@@ -2,7 +2,7 @@
 
 A classroom module for a computer lab: six short lessons that introduce quantum technology to high-school students, with a Bloch sphere, a circuit lab you can build by dragging or by writing Python-style code, practice tasks that check themselves, and a teacher view of class progress. English and Arabic (right-to-left).
 
-## Run it (3 steps, Windows, macOS or Linux)
+## Run it (Windows, macOS or Linux)
 
 1. Install [Node.js](https://nodejs.org) (version 20 or newer), then install pnpm once: `npm install -g pnpm`
 2. In the project folder: `pnpm install`
