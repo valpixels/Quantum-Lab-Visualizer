@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useApp } from "@/context/AppContext";
 import { LESSONS, LessonModule, getLessonById } from "@/lib/lessons";
 import { t } from "@/lib/i18n";
@@ -7,6 +7,8 @@ import QuantumCircuit from "@/components/QuantumCircuit";
 import PracticeView from "@/components/PracticeView";
 import LessonText from "@/components/LessonText";
 import PresentationView from "@/components/PresentationView";
+import LessonExperiment from "@/components/LessonExperiment";
+import Reveal from "@/components/Reveal";
 import LessonLinks from "@/components/LessonLinks";
 
 type SubView = "content" | "practice" | "quiz" | "faq";
@@ -24,6 +26,17 @@ function QuizView({ lesson }: { lesson: LessonModule }) {
   const [checked, setChecked] = useState(false);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
+
+  const [attempt, setAttempt] = useState(0);
+  // A fresh option order for every question on every attempt; the same order in both languages.
+  const orders = useMemo(() => lesson.quiz.map((item) => {
+    const order = item.options.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    return order;
+  }), [lesson, attempt]);
 
   const q = lesson.quiz[current];
   if (!q) return null;
@@ -65,7 +78,7 @@ function QuizView({ lesson }: { lesson: LessonModule }) {
             : (language === "en" ? "Review the lesson content and try again." : "راجع محتوى الدرس وحاول مرة أخرى.")}
         </p>
         <button
-          onClick={() => { setCurrent(0); setSelected(null); setChecked(false); setScore(0); setDone(false); }}
+          onClick={() => { setCurrent(0); setSelected(null); setChecked(false); setScore(0); setDone(false); setAttempt((a) => a + 1); }}
           className="mt-4 px-5 py-2 rounded-xl text-sm font-bold"
           style={{ background: "#c5b8f5", color: "#1a0f6e" }}
         >
@@ -85,7 +98,8 @@ function QuizView({ lesson }: { lesson: LessonModule }) {
       </div>
       <p className="text-base font-bold mb-4 leading-relaxed" style={{ color: "#1a0f6e" }}>{question}</p>
       <div className="space-y-2 mb-4">
-        {options.map((opt, i) => {
+        {orders[current].map((i) => {
+          const opt = options[i];
           let bg = "white";
           let border = "hsl(340 40% 88%)";
           if (checked) {
@@ -367,6 +381,9 @@ export default function LessonsPage({ initialLessonId, onNavigate }: LessonsPage
                       <QuantumCircuit gates={section.circuit.gates} numQubits={section.circuit.numQubits} numSteps={section.circuit.numSteps} />
                     </div>
                   )}
+
+                  {section.experiment && <LessonExperiment id={section.experiment} language={language} />}
+                  {section.reveal && <Reveal key={section.id} text={(language === "ar" && section.reveal_ar) || section.reveal} language={language} />}
 
                   {section.visualHint === "bloch" && (
                     <div className="flex flex-wrap gap-2 mt-5">

@@ -5,6 +5,8 @@ import { t } from "@/lib/i18n";
 import BlochSphere from "@/components/BlochSphere";
 import QuantumCircuit from "@/components/QuantumCircuit";
 import LessonText from "@/components/LessonText";
+import LessonExperiment from "@/components/LessonExperiment";
+import Reveal from "@/components/Reveal";
 import LessonLinks from "@/components/LessonLinks";
 
 interface Props {
@@ -64,6 +66,8 @@ export default function PresentationView({ lesson, onClose, onOpenLink }: Props)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Let experiment controls use their own keys instead of changing slide.
+      if (e.key !== "Escape" && (e.target as HTMLElement).closest?.("input, button")) return;
       // In right-to-left languages "forward" is the left arrow.
       const fwd = isRTL ? "ArrowLeft" : "ArrowRight";
       const back = isRTL ? "ArrowRight" : "ArrowLeft";
@@ -154,6 +158,8 @@ export default function PresentationView({ lesson, onClose, onOpenLink }: Props)
                 <QuantumCircuit gates={current.circuit.gates} numQubits={current.circuit.numQubits} numSteps={current.circuit.numSteps} />
               </div>
             )}
+            {current.experiment && <LessonExperiment key={current.id} id={current.experiment} language={language} />}
+            {current.reveal && <Reveal key={current.id} text={(language === "ar" && current.reveal_ar) || current.reveal} language={language} />}
             {slide === last && (
               <LessonLinks lessonId={lesson.id} onOpen={onOpenLink} className="mt-6" />
             )}

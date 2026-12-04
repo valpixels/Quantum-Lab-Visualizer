@@ -39,7 +39,7 @@ interface Particle {
   speed: number;
 }
 
-export default function DoubleSlitSim({ language = "en" }: { language?: string }) {
+export default function DoubleSlitSim({ language = "en", embedded = false }: { language?: string; embedded?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dotsRef = useRef<Dot[]>([]);
   const particlesRef = useRef<Particle[]>([]);
@@ -193,11 +193,13 @@ export default function DoubleSlitSim({ language = "en" }: { language?: string }
         <h3 className="font-black text-lg mb-1" style={{ color: "#1a0f6e" }}>
           {en ? "Double-Slit Experiment" : "تجربة الشق المزدوج"}
         </h3>
+        {!embedded && (
         <p className="text-xs leading-relaxed" style={{ color: "#7c6fcd" }}>
           {en
-            ? "Fire electrons one at a time. Without a detector, they form an interference pattern — each one goes through both slits simultaneously. Turn on the detector and the pattern collapses."
-            : "أطلق إلكترونات واحدة تلو الأخرى. بدون كاشف، تشكل نمط تشويش — كل إلكترون يمر عبر الشقين في آنٍ واحد. شغّل الكاشف وسيختفي النمط."}
+            ? "Fire electrons one at a time. Without a detector, single dots slowly build an interference pattern, as if each electron's amplitude passes through both slits. Turn on the detector and the stripes disappear."
+            : "أطلق إلكترونات واحدة تلو الأخرى. بدون كاشف، تشكل نمط تشويش — كأن سعة كل إلكترون تمر عبر الشقين. شغّل الكاشف وسيختفي النمط."}
         </p>
+        )}
       </div>
 
       <div className="rounded-2xl overflow-hidden" style={{ border: "2px solid #c5b8f5" }}>
@@ -241,6 +243,7 @@ export default function DoubleSlitSim({ language = "en" }: { language?: string }
         </div>
       </div>
 
+      {!embedded && (
       <div className="grid grid-cols-2 gap-3 text-xs">
         <div className="p-3 rounded-xl" style={{ background: "#e0e7ff", border: "2px solid #c5b8f5" }}>
           <p className="font-black mb-1" style={{ color: "#1a0f6e" }}>{en ? "No detector (interference)" : "بدون كاشف (تداخل)"}</p>
@@ -248,9 +251,10 @@ export default function DoubleSlitSim({ language = "en" }: { language?: string }
         </div>
         <div className="p-3 rounded-xl" style={{ background: "#fef3c7", border: "2px solid #fde68a" }}>
           <p className="font-black mb-1" style={{ color: "#1a0f6e" }}>{en ? "Detector ON (particle)" : "الكاشف مفعّل (جسيم)"}</p>
-          <p style={{ color: "#3a2a6e" }}>{en ? "Knowing which slit collapses the wavefunction — two humps." : "معرفة الشق ينهار الدالة الموجية — قمتان فقط."}</p>
+          <p style={{ color: "#3a2a6e" }}>{en ? "Which-slit information destroys the interference: two humps." : "معرفة الشق ينهار الدالة الموجية — قمتان فقط."}</p>
         </div>
       </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 
-type Basis = "+" | "×";
+type Basis = "Z" | "X";
 type Bit = 0 | 1;
 
 interface Qubit {
@@ -15,7 +15,7 @@ interface Qubit {
 }
 
 const randBit = (): Bit => (Math.random() < 0.5 ? 0 : 1);
-const randBasis = (): Basis => (Math.random() < 0.5 ? "+" : "×");
+const randBasis = (): Basis => (Math.random() < 0.5 ? "Z" : "X");
 
 const measureInBasis = (bit: Bit, sentBasis: Basis, measBasis: Basis): Bit => {
   if (sentBasis === measBasis) return bit;
@@ -23,10 +23,10 @@ const measureInBasis = (bit: Bit, sentBasis: Basis, measBasis: Basis): Bit => {
 };
 
 const SYMBOL: Record<string, string> = {
-  "+0": "↑",
-  "+1": "→",
-  "×0": "↗",
-  "×1": "↘",
+  "Z0": "|0⟩",
+  "Z1": "|1⟩",
+  "X0": "|+⟩",
+  "X1": "|−⟩",
 };
 
 const genQubits = (n: number, eavesdrop: boolean): Qubit[] => {
@@ -63,7 +63,7 @@ export default function BB84Sim({ language = "en" }: { language?: string }) {
   const [eavesdrop, setEavesdrop] = useState(false);
   const [step, setStep] = useState<Step>("setup");
   const [qubits, setQubits] = useState<Qubit[]>([]);
-  const [n] = useState(10);
+  const [n, setN] = useState(16);
   const en = language === "en";
 
   const start = useCallback(() => {
@@ -122,6 +122,10 @@ export default function BB84Sim({ language = "en" }: { language?: string }) {
           {eavesdrop ? (en ? "Eve ON (eavesdropping)" : "إيف: تتنصت") : (en ? "Eve OFF" : "إيف: معطّلة")}
         </button>
 
+        <select value={n} onChange={(e) => { setN(Number(e.target.value)); reset(); }} className="px-2 py-2 rounded-xl text-sm font-bold" style={{ background: "#e0e7ff", color: "#1a0f6e" }}>
+          {[16, 100, 1000].map((v) => <option key={v} value={v}>{v} {en ? "qubits" : "كيوبت"}</option>)}
+        </select>
+
         {step === "setup" ? (
           <button onClick={start} className="px-4 py-2 rounded-xl text-sm font-black" style={{ background: "#a8f5c8", color: "#1a0f6e" }}>
             {en ? "▶ Start Protocol" : "▶ بدء البروتوكول"}
@@ -149,7 +153,7 @@ export default function BB84Sim({ language = "en" }: { language?: string }) {
                 <th className="px-2 py-2 text-center">#</th>
                 <th className="px-2 py-2 text-center">{en ? "Alice bit" : "بت أليس"}</th>
                 <th className="px-2 py-2 text-center">{en ? "Alice basis" : "أساس أليس"}</th>
-                <th className="px-2 py-2 text-center">{en ? "Photon" : "الفوتون"}</th>
+                <th className="px-2 py-2 text-center">{en ? "State sent" : "الحالة المرسلة"}</th>
                 {eavesdrop && showBobBasis && <th className="px-2 py-2 text-center" style={{ background: "#92400e" }}>{en ? "Eve basis" : "أساس إيف"}</th>}
                 {eavesdrop && showBobBasis && <th className="px-2 py-2 text-center" style={{ background: "#92400e" }}>{en ? "Eve reads" : "إيف تقرأ"}</th>}
                 {showBobBasis && <th className="px-2 py-2 text-center">{en ? "Bob basis" : "أساس بوب"}</th>}
@@ -159,7 +163,7 @@ export default function BB84Sim({ language = "en" }: { language?: string }) {
               </tr>
             </thead>
             <tbody>
-              {qubits.map((q, i) => {
+              {qubits.slice(0, 16).map((q, i) => {
                 const dim = showSifting && !q.basesMatch;
                 const errorRow = showCheck && q.basesMatch && q.errorByEve;
                 let rowBg = i % 2 === 0 ? "white" : "#faf5ff";
@@ -205,22 +209,26 @@ export default function BB84Sim({ language = "en" }: { language?: string }) {
         </div>
       )}
 
+      {qubits.length > 16 && (
+        <p className="text-xs" style={{ color: "#7c6fcd" }}>{en ? "The table shows the first 16 rounds; the totals use all of them." : "يعرض الجدول أول 16 جولة؛ وتشمل المجاميع كل الجولات."}</p>
+      )}
+
       {showCheck && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="p-3 rounded-xl" style={{ background: "#e0e7ff", border: "2px solid #c5b8f5" }}>
             <p className="text-xs font-bold mb-1" style={{ color: "#7c6fcd" }}>
               {en ? "Alice's sifted key" : "مفتاح أليس المصفّى"}
             </p>
-            <p className="font-black text-sm font-mono tracking-widest" style={{ color: "#1a0f6e" }}>
-              {aliceKey || "—"}
+            <p className="font-black text-sm font-mono tracking-widest break-all" style={{ color: "#1a0f6e" }}>
+              {aliceKey.slice(0, 40) || "—"}{aliceKey.length > 40 && "…"}
             </p>
           </div>
           <div className="p-3 rounded-xl" style={{ background: "#e0e7ff", border: "2px solid #c5b8f5" }}>
             <p className="text-xs font-bold mb-1" style={{ color: "#7c6fcd" }}>
               {en ? "Bob's sifted key" : "مفتاح بوب المصفّى"}
             </p>
-            <p className="font-black text-sm font-mono tracking-widest" style={{ color: errors > 0 ? "#dc2626" : "#059669" }}>
-              {bobKey || "—"}
+            <p className="font-black text-sm font-mono tracking-widest break-all" style={{ color: errors > 0 ? "#dc2626" : "#059669" }}>
+              {bobKey.slice(0, 40) || "—"}{bobKey.length > 40 && "…"}
             </p>
           </div>
           <div className="p-3 rounded-xl" style={{
@@ -232,6 +240,7 @@ export default function BB84Sim({ language = "en" }: { language?: string }) {
             </p>
             <p className="font-black text-xl" style={{ color: errors > 0 ? "#dc2626" : "#059669" }}>
               {errorRate}%
+              {eavesdrop && errors === 0 && <span className="text-xs ms-2">{en ? "Eve slipped through this small sample" : "أفلتت إيف في هذه العينة الصغيرة"}</span>}
               {errors > 0 && <span className="text-xs ms-2">{en ? "→ Eve detected!" : "→ تم اكتشاف إيف!"}</span>}
             </p>
           </div>

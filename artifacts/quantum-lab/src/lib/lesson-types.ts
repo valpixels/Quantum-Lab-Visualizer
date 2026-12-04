@@ -66,7 +66,14 @@ export interface FAQItem {
   answer_ar?: string;
 }
 
+export type ExperimentId = "stern-gerlach" | "double-slit" | "bell" | "bb84";
+
 export interface LessonSection {
+  /** A live experiment shown under the text. */
+  experiment?: ExperimentId;
+  /** Explanation kept hidden until the student asks for it. */
+  reveal?: string;
+  reveal_ar?: string;
   id: string;
   title: string;
   title_ar?: string;

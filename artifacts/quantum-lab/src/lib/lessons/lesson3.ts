@@ -7,8 +7,8 @@ export const lesson3: LessonModule = {
   title_ar: "التشابك الكمومي",
   description: "Einstein's 'spooky action', the experiment that settled the argument, and teleportation you can build yourself.",
   description_ar: "«الفعل الشبحي» عند أينشتاين، والتجربة التي حسمت الجدل، والانتقال الآني للحالة الذي يمكنك بناؤه بنفسك.",
-  topics: ["Einstein vs Bell", "2^n possibilities", "Bell pair", "Teleportation", "Functions and loops"],
-  topics_ar: ["أينشتاين وبيل", "2^n احتمالاً", "زوج بيل", "الانتقال الكمومي", "الدوال والحلقات"],
+  topics: ["Einstein vs Bell", "CHSH test", "2^n possibilities", "Bell pair", "Teleportation", "Functions and loops"],
+  topics_ar: ["أينشتاين وبيل", "اختبار CHSH", "2^n احتمالاً", "زوج بيل", "الانتقال الكمومي", "الدوال والحلقات"],
   difficulty: "Intermediate",
   dayIndex: 3,
   practice: [
@@ -82,8 +82,6 @@ His alternative was beautifully simple: the answers were fixed all along. Think 
 
 For 30 years this looked like a matter of taste. Then in 1964 John Bell proved that it is not: if the answers are fixed in advance, the statistics of certain measurements cannot go above a limit. Quantum theory predicts they can. So you can test it.
 
-Experiments, starting in the 1970s and refined for decades, including loophole-free versions in 2015, found the limit is broken. Nature is not packing gloves. The 2022 Nobel Prize in Physics went to Alain Aspect, John Clauser and Anton Zeilinger for these experiments.
-
 Two particles whose measurement results are linked in this way are called entangled.`,
       body_ar: `في عام 1935 أشار ألبرت أينشتاين، مع بوريس بودولسكي وناثان روزن، إلى توقع في النظرية الكمومية رآه سخيفاً. حضّر جسيمين معاً ثم باعد بينهما كثيراً. تقول النظرية إن قياس أحدهما يبدو كأنه يحدد ما سيظهره الآخر. سمّى أينشتاين ذلك «الفعل الشبحي عن بُعد» واستنتج أن النظرية ناقصة.
 
@@ -91,40 +89,45 @@ Two particles whose measurement results are linked in this way are called entang
 
 لمدة 30 عاماً بدا هذا مسألة ذوق. ثم أثبت جون بيل في عام 1964 أنه ليس كذلك: إذا كانت الإجابات محددة مسبقاً، فإن إحصاءات بعض القياسات لا يمكن أن تتجاوز حداً معيناً. أما النظرية الكمومية فتتوقع أنها تستطيع. وهكذا يمكن اختبار الأمر.
 
-وقد وجدت التجارب، التي بدأت في السبعينيات وتحسنت عبر عقود، ومنها تجارب بلا ثغرات عام 2015، أن الحد قد كُسر. فالطبيعة لا تعبّئ قفازات. ومُنحت جائزة نوبل في الفيزياء لعام 2022 لألان أسبيه وجون كلوزر وأنطون زايلينغر عن هذه التجارب.
-
 الجسيمان اللذان ترتبط نتائج قياسهما بهذه الطريقة يسميان متشابكين (entangled).`,
       visualHint: "none",
     },
     {
-      id: "q3-2",
-      title: "Why more qubits is a very big deal",
-      title_ar: "لماذا زيادة الكيوبتات أمر كبير جداً",
-      body: `One qubit is described by 2 amplitudes. Two qubits need 4 (one for each of 00, 01, 10, 11). Three need 8. In general n qubits need 2ⁿ amplitudes, and that number explodes:
+      id: "q3-exp",
+      title: "Experiment: put Einstein to the test",
+      title_ar: "تجربة: اختبر أينشتاين",
+      body: `Alice and Bob each get one particle of an entangled pair. Each measures along a chosen angle and gets +1 or −1. E is the average of the product of their answers: −1 means always opposite, 0 means unrelated.
 
-• 10 qubits → 1,024 amplitudes
-• 30 qubits → about a billion
-• 50 qubits → about 10¹⁵. A normal computer storing them all would need around 18 petabytes, far more memory than any ordinary computer has.
-• 300 qubits → more amplitudes than there are atoms in the observable universe.
+The pair used here always disagrees when both use the same angle. (It is a cousin of the Bell pair you will build, which always agrees.)
 
-This explosion is why simulating quantum systems on ordinary computers is so hard, and why quantum computers are interesting: they carry that huge state naturally.
+Predict: if the answers were packed in advance, like gloves, how strong can the link be across different angles?
 
-A popular myth says a quantum computer "tries every answer at once". Don't believe it. When you measure you get only ONE result. The craft of quantum algorithms is to use interference, as you did in Lesson 2, so the wrong answers cancel and the right one is left.
+Run it:
+1. Move the angle to 0°, 45° and 90° and read E.
+2. Press "Run the CHSH test". It combines four angle settings into one score, S.
+3. Run it several times.
 
-And entanglement is what lets qubits share this big state. A pair of entangled qubits cannot be described one at a time at all: only the pair has a state. Our own Circuit Lab holds 5 qubits, the 32 amplitudes it keeps are the same kind of object, and every extra qubit would double its work.`,
-      body_ar: `يُوصَف كيوبت واحد بسعتين. ويحتاج كيوبتان إلى 4 سعات (واحدة لكل من 00 و01 و10 و11). وثلاثة كيوبتات تحتاج إلى 8. وعموماً تحتاج n كيوبتات إلى 2ⁿ سعة، وهذا العدد ينفجر:
+The rule of the game: any theory where the answers are fixed in advance, and neither side can influence the other, gives S of at most 2. Quantum theory predicts 2√2 ≈ 2.83.
 
-• 10 كيوبتات ← 1,024 سعة
-• 30 كيوبتاً ← نحو مليار
-• 50 كيوبتاً ← نحو 10¹⁵. وسيحتاج حاسوب عادي يخزّنها كلها إلى نحو 18 بيتابايت، أي ذاكرة تفوق بكثير ما يملكه أي حاسوب عادي.
-• 300 كيوبت ← سعات أكثر من عدد الذرات في الكون المرصود.
+Which side do your runs support? This is a simulation that samples from the quantum prediction, so it shows what the theory says. The evidence about nature comes from real experiments.`,
+      body_ar: `تحصل أليس وبوب كلٌّ على جسيم من زوج متشابك. يقيس كل منهما بزاوية يختارها فيحصل على +1 أو −1. وE هو متوسط حاصل ضرب إجابتيهما: −1 تعني التعاكس دائماً، و0 تعني لا علاقة.
 
-هذا الانفجار هو سبب صعوبة محاكاة الأنظمة الكمومية على الحواسيب العادية، وسبب أهمية الحواسيب الكمومية: فهي تحمل هذه الحالة الضخمة بصورة طبيعية.
+الزوج المستخدم هنا يختلف دائماً عندما يستخدمان الزاوية نفسها. (وهو قريب من زوج بيل الذي ستبنيه، والذي يتفق دائماً.)
 
-وتقول أسطورة شائعة إن الحاسوب الكمومي «يجرّب كل الإجابات دفعة واحدة». لا تصدّقها. فعندما تقيس تحصل على نتيجة واحدة فقط. وفن الخوارزميات الكمومية هو استخدام التداخل، كما فعلت في الدرس الثاني، بحيث تُلغى الإجابات الخاطئة وتبقى الصحيحة.
+توقّع: لو كانت الإجابات معبّأة مسبقاً كالقفازات، فما أقوى ارتباط ممكن عبر زوايا مختلفة؟
 
-والتشابك هو ما يتيح للكيوبتات أن تتشارك هذه الحالة الكبيرة. فزوج الكيوبتات المتشابكين لا يمكن وصفهما كلاً على حدة إطلاقاً: الزوج وحده له حالة. ومختبر الدوائر عندنا يحمل 5 كيوبتات، والسعات الـ 32 التي يحتفظ بها من النوع نفسه، وكل كيوبت إضافي سيضاعف عمله.`,
+شغّلها:
+1. حرّك الزاوية إلى 0° و45° و90° واقرأ E.
+2. اضغط «شغّل اختبار CHSH». إنه يجمع أربعة إعدادات للزوايا في نتيجة واحدة S.
+3. كرّره عدة مرات.
+
+قاعدة اللعبة: أي نظرية تكون فيها الإجابات محددة مسبقاً، ولا يؤثر طرف في الآخر، تعطي S لا تتجاوز 2. وتتنبأ نظرية الكم بالقيمة 2√2 ≈ 2.83.
+
+أي جانب تدعمه محاولاتك؟ هذه محاكاة تسحب العينات من تنبؤ الكم، فهي تُظهر ما تقوله النظرية. أما الدليل عن الطبيعة فيأتي من تجارب حقيقية.`,
+      reveal: `Experiments, starting in the 1970s and refined for decades, including loophole-free versions in 2015, found the limit is broken. Nature is not packing gloves. The 2022 Nobel Prize in Physics went to Alain Aspect, John Clauser and Anton Zeilinger for these experiments.`,
+      reveal_ar: `وقد وجدت التجارب، التي بدأت في السبعينيات وتحسنت عبر عقود، ومنها تجارب بلا ثغرات عام 2015، أن الحد قد كُسر. فالطبيعة لا تعبّئ قفازات. ومُنحت جائزة نوبل في الفيزياء لعام 2022 لألان أسبيه وجون كلوزر وأنطون زايلينغر عن هذه التجارب.`,
       visualHint: "none",
+      experiment: "bell",
     },
     {
       id: "q3-3",
@@ -217,6 +220,36 @@ You can build the whole thing yourself. In the lab we avoid the in-between measu
 وليس في ذلك خيال علمي: فقد نُفّذ أول مرة بالفوتونات عام 1997، وفي عام 2017 تلقّى قمر صناعي صيني حالات فوتونات منقولة من الأرض عبر نحو 1,400 كيلومتر. وتستخدمه الشبكات الكمومية لنقل البيانات الكمومية.
 
 ويمكنك بناء كل شيء بنفسك. في المختبر نتجنب القياس الوسيط: فبدلاً من إرسال بتات، تكون تصحيحات بوب بوابات متحكَّماً بها، والنتيجة واحدة. وهذه هي مهمة التدريب رقم 5.`,
+      visualHint: "none",
+    },
+    {
+      id: "q3-2",
+      title: "Why more qubits is a very big deal",
+      title_ar: "لماذا زيادة الكيوبتات أمر كبير جداً",
+      body: `One qubit is described by 2 amplitudes. Two qubits need 4 (one for each of 00, 01, 10, 11). Three need 8. In general n qubits need 2ⁿ amplitudes, and that number explodes:
+
+• 10 qubits → 1,024 amplitudes
+• 30 qubits → about a billion
+• 50 qubits → about 10¹⁵. A normal computer storing them all would need around 18 petabytes, far more memory than any ordinary computer has.
+• 300 qubits → more amplitudes than there are atoms in the observable universe.
+
+This explosion is why simulating quantum systems on ordinary computers is so hard, and why quantum computers are interesting: they carry that huge state naturally.
+
+A popular myth says a quantum computer "tries every answer at once". Don't believe it. When you measure you get only ONE result. The craft of quantum algorithms is to use interference, as you did in Lesson 2, so the wrong answers cancel and the right one is left.
+
+And entanglement is what lets qubits share this big state. A pair of entangled qubits cannot be described one at a time at all: only the pair has a state. Our own Circuit Lab holds 5 qubits, the 32 amplitudes it keeps are the same kind of object, and every extra qubit would double its work.`,
+      body_ar: `يُوصَف كيوبت واحد بسعتين. ويحتاج كيوبتان إلى 4 سعات (واحدة لكل من 00 و01 و10 و11). وثلاثة كيوبتات تحتاج إلى 8. وعموماً تحتاج n كيوبتات إلى 2ⁿ سعة، وهذا العدد ينفجر:
+
+• 10 كيوبتات ← 1,024 سعة
+• 30 كيوبتاً ← نحو مليار
+• 50 كيوبتاً ← نحو 10¹⁵. وسيحتاج حاسوب عادي يخزّنها كلها إلى نحو 18 بيتابايت، أي ذاكرة تفوق بكثير ما يملكه أي حاسوب عادي.
+• 300 كيوبت ← سعات أكثر من عدد الذرات في الكون المرصود.
+
+هذا الانفجار هو سبب صعوبة محاكاة الأنظمة الكمومية على الحواسيب العادية، وسبب أهمية الحواسيب الكمومية: فهي تحمل هذه الحالة الضخمة بصورة طبيعية.
+
+وتقول أسطورة شائعة إن الحاسوب الكمومي «يجرّب كل الإجابات دفعة واحدة». لا تصدّقها. فعندما تقيس تحصل على نتيجة واحدة فقط. وفن الخوارزميات الكمومية هو استخدام التداخل، كما فعلت في الدرس الثاني، بحيث تُلغى الإجابات الخاطئة وتبقى الصحيحة.
+
+والتشابك هو ما يتيح للكيوبتات أن تتشارك هذه الحالة الكبيرة. فزوج الكيوبتات المتشابكين لا يمكن وصفهما كلاً على حدة إطلاقاً: الزوج وحده له حالة. ومختبر الدوائر عندنا يحمل 5 كيوبتات، والسعات الـ 32 التي يحتفظ بها من النوع نفسه، وكل كيوبت إضافي سيضاعف عمله.`,
       visualHint: "none",
     },
     {
@@ -375,6 +408,15 @@ for i in range(n - 1):
       correctIndex: 1,
       explanation: "The two bits tell Bob which fix to apply. Without them his qubit is just random, so nothing travels faster than light.",
       explanation_ar: "يخبر البتّان بوب أي تصحيح يطبّق. وبدونهما تكون كيوبته عشوائية فقط، فلا شيء يسري أسرع من الضوء.",
+    },
+    {
+      question: "In the CHSH test, what would a score S of about 2.8 rule out?",
+      question_ar: "في اختبار CHSH، ماذا تستبعد نتيجة S تقارب 2.8؟",
+      options: ["Quantum theory", "Answers fixed in advance with no influence between the two sides", "The speed of light", "Measurement"],
+      options_ar: ["نظرية الكم", "إجابات محددة مسبقاً دون تأثير بين الطرفين", "سرعة الضوء", "القياس"],
+      correctIndex: 1,
+      explanation: "Such local hidden-answer theories cannot exceed 2.",
+      explanation_ar: "لا يمكن لنظريات الإجابات الخفية المحلية هذه أن تتجاوز 2.",
     },
   ],
 };

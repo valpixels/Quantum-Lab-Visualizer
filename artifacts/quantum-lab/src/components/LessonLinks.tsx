@@ -15,15 +15,10 @@ const LESSON_LINKS: Record<string, LessonLink[]> = {
     { view: "experiments", sim: "bloch", en: "Explore the Bloch sphere", ar: "استكشف كرة بلوخ" },
   ],
   superposition: [
-    { view: "experiments", sim: "double-slit", en: "Try the double-slit experiment", ar: "جرّب تجربة الشق المزدوج" },
     { view: "circuit", en: "Build it in the Circuit Lab", ar: "ابنِه في مختبر الدوائر" },
   ],
   entanglement: [
-    { view: "experiments", sim: "bell", en: "Try the Bell inequality experiment", ar: "جرّب تجربة متراجحة بيل" },
     { view: "circuit", en: "Build a Bell pair in the Circuit Lab", ar: "ابنِ زوج بيل في مختبر الدوائر" },
-  ],
-  cryptography: [
-    { view: "experiments", sim: "bb84", en: "Try the BB84 key exchange", ar: "جرّب تبادل المفاتيح BB84" },
   ],
   biochemistry: [
     { view: "experiments", sim: "bloch", en: "Explore the Bloch sphere", ar: "استكشف كرة بلوخ" },

@@ -10,7 +10,7 @@ const toCanvasX = (deg: number) => PAD.left + (deg / 90) * PLOT_W;
 const toCanvasY = (e: number) => PAD.top + ((1 - e) / 2) * PLOT_H;
 
 const quantumE = (deg: number) => -Math.cos((deg * Math.PI) / 180);
-const classicalE = (deg: number) => 1 - (2 * deg) / 90;
+const classicalE = (deg: number) => -1 + deg / 90;
 
 function drawChart(ctx: CanvasRenderingContext2D, angleDeg: number, results: { deg: number; e: number }[]) {
   ctx.clearRect(0, 0, W, H);
@@ -110,7 +110,7 @@ function drawChart(ctx: CanvasRenderingContext2D, angleDeg: number, results: { d
   ctx.textAlign = "start";
   ctx.fillText("Quantum", PAD.left + 4, PAD.top + 14);
   ctx.fillStyle = "#ef4444";
-  ctx.fillText("Classical (best possible)", PAD.left + 4, PAD.top + 28);
+  ctx.fillText("A hidden-answer model", PAD.left + 4, PAD.top + 28);
 }
 
 function simulateMeasurements(angleDeg: number, n: number): { deg: number; e: number }[] {
@@ -122,13 +122,24 @@ function simulateMeasurements(angleDeg: number, n: number): { deg: number; e: nu
     let same = 0;
     let total = 20;
     for (let k = 0; k < total; k++) same += Math.random() < p_same ? 1 : 0;
-    const e = 1 - (2 * same) / total;
+    const e = (2 * same) / total - 1;
     results.push({ deg: a, e });
   }
   return results;
 }
 
-export default function BellSim({ language = "en" }: { language?: string }) {
+/** Average product of the two ±1 results for singlet pairs with detectors `deg` apart. */
+function measureE(deg: number, n = 1000) {
+  const pSame = Math.sin((deg * Math.PI) / 360) ** 2;
+  let same = 0;
+  for (let i = 0; i < n; i++) if (Math.random() < pSame) same++;
+  return (2 * same) / n - 1;
+}
+
+/** CHSH: Alice uses 0° or 90°, Bob 45° or 135°. Fixed answers can never push |S| above 2. */
+const runCHSH = () => Math.abs(measureE(45) - measureE(135) + measureE(45) + measureE(45));
+
+export default function BellSim({ language = "en", embedded = false }: { language?: string; embedded?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [angle, setAngle] = useState(45);
   const [results, setResults] = useState<{ deg: number; e: number }[]>([]);
@@ -140,6 +151,7 @@ export default function BellSim({ language = "en" }: { language?: string }) {
     drawChart(ctx, angle, results);
   }, [angle, results]);
 
+  const [s, setS] = useState<number | null>(null);
   const qE = quantumE(angle);
   const cE = classicalE(angle);
   const violation = Math.abs(qE) > Math.abs(cE) + 0.01;
@@ -153,8 +165,8 @@ export default function BellSim({ language = "en" }: { language?: string }) {
         </h3>
         <p className="text-xs leading-relaxed" style={{ color: "#7c6fcd" }}>
           {en
-            ? "Drag the angle slider. The quantum correlation (purple curve) can exceed what any classical hidden-variable theory allows (red dashed line). That gap is Bell's theorem."
-            : "اسحب شريط الزاوية. ارتباط الكم (المنحنى البنفسجي) يمكن أن يتجاوز ما تسمح به أي نظرية متغيرات خفية كلاسيكية (الخط المنقط الأحمر). هذه الفجوة هي مبرهنة بيل."}
+            ? "Drag the angle slider. Compare the quantum correlation (purple) with one simple hidden-answer model (red dashed). Then run the CHSH test, whose limit holds for every such model."
+            : "اسحب شريط الزاوية. قارن ارتباط الكم (البنفسجي) بنموذج بسيط للإجابات الخفية (الأحمر المنقط). ثم شغّل اختبار CHSH الذي يسري حدّه على كل نموذج من هذا النوع."}
         </p>
       </div>
 
@@ -203,7 +215,7 @@ export default function BellSim({ language = "en" }: { language?: string }) {
         </div>
         <div className="p-3 rounded-xl text-center" style={{ background: "#fee2e2", border: "2px solid #fca5a5" }}>
           <div className="text-xs font-bold mb-1" style={{ color: "#b91c1c" }}>
-            {en ? "Classical limit" : "الحد الكلاسيكي"}
+            {en ? "Hidden-answer model" : "نموذج الإجابات الخفية"}
           </div>
           <div className="text-xl font-black" style={{ color: "#ef4444" }}>{cE.toFixed(3)}</div>
         </div>
@@ -212,7 +224,7 @@ export default function BellSim({ language = "en" }: { language?: string }) {
           border: `2px solid ${violation ? "#6ee7b7" : "#e5e5e5"}`
         }}>
           <div className="text-xs font-bold mb-1" style={{ color: violation ? "#065f46" : "#9b8abf" }}>
-            {en ? "Bell violation?" : "انتهاك بيل؟"}
+            {en ? "Stronger than the model?" : "أقوى من النموذج؟"}
           </div>
           <div className="text-xl font-black" style={{ color: violation ? "#059669" : "#6b7280" }}>
             {violation ? (en ? "YES ✓" : "نعم ✓") : (en ? "No" : "لا")}
@@ -220,11 +232,24 @@ export default function BellSim({ language = "en" }: { language?: string }) {
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center gap-3">
+        <button onClick={() => setS(runCHSH())} className="px-4 py-2 rounded-xl text-sm font-black" style={{ background: "#a8f5c8", color: "#1a0f6e" }}>
+          {en ? "▶ Run the CHSH test (4 × 1000 pairs)" : "▶ شغّل اختبار CHSH (4 × 1000 زوج)"}
+        </button>
+        {s !== null && (
+          <span className="text-sm font-black" style={{ color: "#1a0f6e" }}>
+            S = {s.toFixed(2)} · {en ? "limit for fixed answers: 2 · quantum prediction: 2.83" : "حد الإجابات المحددة مسبقاً: 2 · تنبؤ الكم: 2.83"}
+          </span>
+        )}
+      </div>
+
+      {!embedded && (
       <div className="p-3 rounded-xl text-xs leading-relaxed" style={{ background: "#fce4e4", color: "#3a2a6e" }}>
         {en
-          ? `At θ = 45°, the quantum correlation is −cos(45°) ≈ −0.707, but the best any classical hidden-variable model can achieve is −0.5. This gap proves no "hidden information" can explain quantum entanglement.`
-          : `عند θ = 45°، الارتباط الكمي هو −cos(45°) ≈ −0.707، لكن أفضل ما يمكن لأي نموذج متغيرات خفية كلاسيكية تحقيقه هو −0.5. هذه الفجوة تثبت أنه لا يمكن لأي "معلومات خفية" أن تفسر التشابك الكمي.`}
+          ? `At θ = 45°, the quantum correlation is −cos(45°) ≈ −0.707, while this simple hidden-answer model gives −0.5. One model is not a proof: the CHSH limit of 2 is what rules out all local hidden answers.`
+          : `عند θ = 45°، الارتباط الكمي هو −cos(45°) ≈ −0.707، بينما يعطي نموذج الإجابات الخفية البسيط هذا −0.5. نموذج واحد ليس برهاناً: حد CHSH البالغ 2 هو الذي يستبعد كل الإجابات الخفية المحلية.`}
       </div>
+      )}
     </div>
   );
 }

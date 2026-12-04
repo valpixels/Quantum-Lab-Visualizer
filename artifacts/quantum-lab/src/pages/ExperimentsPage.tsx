@@ -3,9 +3,10 @@ import { useApp } from "@/context/AppContext";
 import DoubleSlitSim from "@/pages/sims/DoubleSlitSim";
 import BellSim from "@/pages/sims/BellSim";
 import BB84Sim from "@/pages/sims/BB84Sim";
+import SternGerlachSim from "@/pages/sims/SternGerlachSim";
 import BlochPage from "@/pages/BlochPage";
 
-export type SimId = "double-slit" | "bell" | "bb84" | "bloch";
+export type SimId = "stern-gerlach" | "double-slit" | "bell" | "bb84" | "bloch";
 
 interface ExperimentsPageProps {
   defaultSim?: SimId;
@@ -14,6 +15,7 @@ interface ExperimentsPageProps {
 }
 
 const SIMS: { id: SimId; icon: string; label: string; label_ar: string; lesson: string; lesson_ar: string }[] = [
+  { id: "stern-gerlach", icon: "00", label: "Stern–Gerlach", label_ar: "شتيرن وغيرلاخ", lesson: "Lesson 1", lesson_ar: "درس 1" },
   { id: "double-slit", icon: "01", label: "Double-Slit", label_ar: "الشق المزدوج", lesson: "Lesson 2", lesson_ar: "درس 2" },
   { id: "bell", icon: "02", label: "Bell Inequality", label_ar: "متراجحة بيل", lesson: "Lesson 3", lesson_ar: "درس 3" },
   { id: "bb84", icon: "03", label: "BB84 Protocol", label_ar: "بروتوكول BB84", lesson: "Lesson 4", lesson_ar: "درس 4" },
@@ -60,6 +62,7 @@ export default function ExperimentsPage({ defaultSim = "double-slit", onSimChang
 
       {/* Content */}
       <div className={activeSim === "bloch" ? "flex-1 overflow-y-auto" : "flex-1 overflow-y-auto p-5"}>
+        {activeSim === "stern-gerlach" && <SternGerlachSim language={language} />}
         {activeSim === "double-slit" && <DoubleSlitSim language={language} />}
         {activeSim === "bell" && <BellSim language={language} />}
         {activeSim === "bb84" && <BB84Sim language={language} />}

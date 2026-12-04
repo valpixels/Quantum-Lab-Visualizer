@@ -51,27 +51,60 @@ export const lesson1: LessonModule = {
   content: [
     {
       id: "q1-1",
-      title: "Two spots, not a smear",
-      title_ar: "نقطتان لا بقعة ممتدة",
+      title: "A beam of silver atoms",
+      title_ar: "حزمة من ذرات الفضة",
       body: `In 1922, in Frankfurt, Otto Stern and Walther Gerlach fired a beam of silver atoms through a strong, uneven magnet and caught them on a glass plate.
 
 Every atom behaves like a tiny compass needle, and physics at the time said the needles could point any which way. So the atoms should have landed in one smooth smear, a vertical streak.
 
-Instead the plate showed two clean spots. Every single atom was pushed either up or down, never partway. The atom had been forced to answer a yes-or-no question: "are you pointing up or down?"
-
-Then came the truly strange part. Take only the atoms that said "up", and ask them the same question about a sideways direction. Now half say "left" and half say "right", at random, even though you had just found out which way they pointed. And if you now ask the up/down question again, the answer is random once more. The sideways question wiped out what you knew.
-
-Nothing about a spinning magnet in everyday life behaves like that. That yes/no answer is exactly what we will call a qubit.`,
+What would you expect to see on the plate? Decide, then test it on the next page.`,
       body_ar: `في عام 1922، في مدينة فرانكفورت، أطلق أوتو شتيرن ووالتر غيرلاخ حزمة من ذرات الفضة عبر مغناطيس قوي غير منتظم، والتقطاها على لوح زجاجي.
 
 تتصرف كل ذرة كإبرة بوصلة صغيرة، وكانت الفيزياء في ذلك الوقت تقول إن الإبر قد تشير إلى أي اتجاه. لذلك كان المتوقع أن تسقط الذرات في بقعة متصلة واحدة، أي خط عمودي ممتد.
 
-لكن اللوح أظهر نقطتين واضحتين فقط. كل ذرة دُفعت إما إلى الأعلى وإما إلى الأسفل، ولم تتوقف أي ذرة في منتصف الطريق. أُجبرت الذرة على الإجابة عن سؤال بنعم أو لا: "هل تشيرين إلى الأعلى أم الأسفل؟"
+ماذا تتوقع أن ترى على اللوح؟ قرّر، ثم اختبر ذلك في الصفحة التالية.`,
+      visualHint: "none",
+    },
+    {
+      id: "q1-exp",
+      title: "Experiment: ask twice",
+      title_ar: "تجربة: اسأل مرتين",
+      body: `Predict first. Write down what you expect from the last magnet in each chain:
 
-ثم جاء الجزء الغريب حقاً. خذ الذرات التي أجابت "أعلى" فقط، واسألها السؤال نفسه عن اتجاه جانبي. سيجيب نصفها "يسار" ونصفها "يمين" عشوائياً، مع أنك عرفت للتو اتجاهها. وإذا أعدت سؤال أعلى/أسفل بعد ذلك، تصبح الإجابة عشوائية من جديد. لقد محا السؤال الجانبي ما كنت تعرفه.
+• Z → Z: ask "up or down?" twice.
+• Z → X: ask up/down, then sideways.
+• Z → X → Z: up/down, sideways, then up/down again.
+
+Now run all the chains and compare.
+
+Explain what you saw:
+1. Which chain gave a certain answer at the last magnet? Why?
+2. In Z → X → Z, every atom entering the last magnet had once answered "Z+". What happened to that answer?
+3. The counts are never exactly half. Fire again: how much do they wobble around 500 out of 1,000?`,
+      body_ar: `توقّع أولاً. اكتب ما تنتظره من المغناطيس الأخير في كل سلسلة:
+
+• Z → Z: اسأل «أعلى أم أسفل؟» مرتين.
+• Z → X: اسأل أعلى/أسفل ثم السؤال الجانبي.
+• Z → X → Z: أعلى/أسفل، ثم جانبي، ثم أعلى/أسفل من جديد.
+
+الآن شغّل كل السلاسل وقارن.
+
+فسّر ما رأيت:
+1. أي سلسلة أعطت إجابة مؤكدة عند المغناطيس الأخير؟ ولماذا؟
+2. في Z → X → Z، كل ذرة دخلت المغناطيس الأخير كانت قد أجابت «Z+» سابقاً. ماذا حدث لتلك الإجابة؟
+3. العدد لا يكون النصف تماماً. أطلق من جديد: كم يتأرجح حول 500 من 1,000؟`,
+      reveal: `Instead the plate showed two clean spots. Every single atom was pushed either up or down, never partway. The atom had been forced to answer a yes-or-no question: "are you pointing up or down?"
+
+Later experiments and theory revealed something even stranger. Take only the atoms that said "up", and ask them the same question about a sideways direction. Now half say "left" and half say "right", at random, even though you had just found out which way they pointed. And if you now ask the up/down question again, the answer is random once more. The sideways question wiped out what you knew.
+
+Nothing about a spinning magnet in everyday life behaves like that. That yes/no answer is exactly what we will call a qubit.`,
+      reveal_ar: `لكن اللوح أظهر نقطتين واضحتين فقط. كل ذرة دُفعت إما إلى الأعلى وإما إلى الأسفل، ولم تتوقف أي ذرة في منتصف الطريق. أُجبرت الذرة على الإجابة عن سؤال بنعم أو لا: "هل تشيرين إلى الأعلى أم الأسفل؟"
+
+وكشفت تجارب ونظرية لاحقة ما هو أغرب. خذ الذرات التي أجابت "أعلى" فقط، واسألها السؤال نفسه عن اتجاه جانبي. سيجيب نصفها "يسار" ونصفها "يمين" عشوائياً، مع أنك عرفت للتو اتجاهها. وإذا أعدت سؤال أعلى/أسفل بعد ذلك، تصبح الإجابة عشوائية من جديد. لقد محا السؤال الجانبي ما كنت تعرفه.
 
 لا شيء في مغناطيس يدور في حياتنا اليومية يتصرف هكذا. وهذه الإجابة بنعم أو لا هي بالضبط ما سنسميه كيوبتاً.`,
       visualHint: "none",
+      experiment: "stern-gerlach",
     },
     {
       id: "q1-2",
@@ -283,6 +316,15 @@ Your turn: open the Practice tab and set a qubit to |1⟩, |+⟩, |−⟩ and to
       correctIndex: 1,
       explanation: "No-cloning is a law of quantum mechanics. It is why quantum messages cannot be secretly copied, which Lesson 4 turns into security.",
       explanation_ar: "عدم الاستنساخ قانون من قوانين ميكانيكا الكم. ولهذا لا يمكن نسخ الرسائل الكمومية سراً، وهو ما يحوّله الدرس الرابع إلى أمان.",
+    },
+    {
+      question: "In the chain Z → X → Z, what comes out of the last magnet?",
+      question_ar: "في السلسلة Z → X → Z، ماذا يخرج من المغناطيس الأخير؟",
+      options: ["All Z+", "All Z−", "About half Z+ and half Z−", "Nothing"],
+      options_ar: ["كلها Z+", "كلها Z−", "نحو نصفها Z+ ونصفها Z−", "لا شيء"],
+      correctIndex: 2,
+      explanation: "The X measurement leaves the atom in an X state, which is 50/50 for the Z question.",
+      explanation_ar: "يترك قياس X الذرة في حالة من حالات X، وهي 50/50 بالنسبة لسؤال Z.",
     },
   ],
 };
