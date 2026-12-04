@@ -13,7 +13,6 @@ export const lesson6: LessonModule = {
   topics: ["Deutsch–Jozsa", "Grover's search", "Shor's algorithm", "The big picture"],
   topics_ar: ["دويتش-يوزا", "بحث غروفر", "خوارزمية شور", "الصورة الكبيرة"],
   difficulty: "Advanced",
-  estimatedMinutes: 35,
   dayIndex: 6,
   isFinalDay: true,
   practice: [

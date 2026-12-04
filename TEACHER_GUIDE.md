@@ -8,24 +8,26 @@
 
 ## The six lessons
 
-Each lesson is told as a story, with the maths shown by doing. Notes, a Practice tab (tasks that check themselves), an FAQ and a quiz.
+Each lesson is told as a story, with the maths shown by doing. Notes (with the experiment inside them), a Practice tab (tasks that check themselves), an FAQ and a quiz. Times are estimates; adjust after your first run.
 
-| # | Lesson | Time | The story | Students will be able to… |
-| --- | --- | --- | --- | --- |
-| 1 | Qubits | 20 min | Stern–Gerlach, 1922 | explain how a qubit differs from a bit; read odds off the Bloch sphere; set a state |
-| 2 | Superposition & Gates | 30 min | The qubit that flips back (H·H) | use X, H, Z; explain interference; **write their first circuit in code, with a loop** |
-| 3 | Entanglement | 35 min | Einstein vs Bell; teleportation | build a Bell pair; explain why 2ⁿ matters; **use functions and loops; teleport a state** |
-| 4 | Cryptography | 30 min | Alice, Bob and Eve | explain "harvest now, decrypt later", BB84 and post-quantum defences |
-| 5 | Chemistry & Drug Discovery | 25 min | Feynman 1981; the molecule that feeds the world | explain why molecules are hard; play the optimizer in a VQE-style game |
-| 6 | Algorithms | 35 min | The phone book; the rhythm in remainders | build a Deutsch–Jozsa circuit in code; explain Grover and Shor's idea |
+| # | Lesson | Time | Driving question | Experiment inside the lesson | Students will be able to… |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Qubits | 30 min | What happens when you ask an atom the same question twice? | Stern–Gerlach magnet chain | predict repeated and changed-basis measurements; read odds off the Bloch sphere; set a state |
+| 2 | Superposition & Gates | 40 min | Is a qubit secretly 0 or 1? | Double slit, detector off and on | explain interference with H·H and two slits; use X, H, Z; **write a first circuit with a loop** |
+| 3 | Entanglement | 45 min | Were the answers fixed in advance? | Bell / CHSH test | compare S with the limit of 2; build a Bell pair; **use functions; teleport a state** |
+| 4 | Cryptography | 40 min | How do you know someone listened? | BB84, with and without Eve | run and sift a key; explain the 25% error rate and (¾)ᵏ; describe post-quantum defences |
+| 5 | Chemistry & Drug Discovery | 25 min | Why are molecules so hard to compute? | Optimizer game (Practice tab) | explain why molecules are hard; play the optimizer in a VQE-style game |
+| 6 | Algorithms | 35 min | When is quantum actually faster? | Deutsch–Jozsa and Grover in the Circuit Lab | build a Deutsch–Jozsa circuit in code; explain Grover and Shor's idea |
+
+**Running an experiment page:** students write a prediction first (2 min), run it (5 min), answer the questions in the text in pairs (3 min), then press **Show the explanation**. Quiz answers are shuffled on each attempt. In **Present** mode the experiment runs on the slide. Each synced student's experiment runs independently, so their numbers will differ: collect a few and compare.
 
 Coding is introduced gently inside lessons 2, 3 and 6: variables, `for` loops, `if`, functions (`def`), `print`. The Circuit Lab's **Code** tab runs a small Python-style language and shows the circuit on the **Grid** tab; **Grid → code** goes the other way. No Python knowledge is needed in advance, but prior exposure to any programming helps. Students who struggle can stay on the grid; every task can be done there except the "Code:" ones.
 
 ## Suggested plans
 
-- **Six sessions:** one lesson per session: 10 min notes (use **Present**), 10 min practice, 5 min quiz.
+- **Six sessions of 45 minutes:** one lesson per session: notes and experiment (use **Present**), practice, quiz. Set unfinished practice as follow-up.
 - **Two sessions:** session 1 = lessons 1–3 with practice; session 2 = lessons 4–6 as discussion plus the circuit lab.
-- **One session (60 min):** lesson 1 story and Bloch sphere (15 min), lesson 2 sections 2–3 (H·H interference) (15 min), build a Bell pair together (15 min), quiz and feedback (15 min).
+- **One session (60 min):** lesson 1 story and magnet chain (15 min), lesson 2 H·H and double slit (20 min), build a Bell pair together (15 min), quiz and feedback (10 min).
 
 Self-teaching mode (Dashboard) unlocks one lesson per day from the start date for classes that meet daily.
 

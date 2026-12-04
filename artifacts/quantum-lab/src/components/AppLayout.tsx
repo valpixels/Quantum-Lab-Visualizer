@@ -3,12 +3,13 @@ import { useApp } from "@/context/AppContext";
 import { t } from "@/lib/i18n";
 import Dashboard from "@/pages/Dashboard";
 import LessonsPage from "@/pages/LessonsPage";
-import BlochPage from "@/pages/BlochPage";
 import CircuitPage from "@/pages/CircuitPage";
 import SurveyPage from "@/pages/SurveyPage";
+import ClassPage from "@/pages/ClassPage";
+import ExperimentsPage, { SimId } from "@/pages/ExperimentsPage";
 import { TOTAL_DAYS } from "@/lib/lessons";
 
-type View = "home" | "lessons" | "bloch" | "circuit" | "survey";
+type View = "home" | "lessons" | "circuit" | "experiments" | "survey" | "class";
 
 const HomeIcon = () => (
   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -23,14 +24,6 @@ const LessonsIcon = () => (
     <path d="M8 7h8M8 11h5" />
   </svg>
 );
-const BlochIcon = () => (
-  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <circle cx="12" cy="12" r="9" />
-    <ellipse cx="12" cy="12" rx="9" ry="3.5" opacity="0.5" transform="rotate(45 12 12)" />
-    <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
-    <line x1="12" y1="12" x2="12" y2="4" strokeWidth="2" />
-  </svg>
-);
 const CircuitIcon = () => (
   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
     <line x1="2" y1="8" x2="22" y2="8" />
@@ -39,6 +32,20 @@ const CircuitIcon = () => (
     <rect x="7" y="6" width="3" height="4" rx="1" fill="currentColor" stroke="none" opacity="0.7" />
     <rect x="13" y="10" width="3" height="4" rx="1" fill="currentColor" stroke="none" opacity="0.7" />
     <rect x="9" y="14" width="3" height="4" rx="1" fill="currentColor" stroke="none" opacity="0.7" />
+  </svg>
+);
+const ExperimentsIcon = () => (
+  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M9 3h6M10 3v6.5L4.5 19a1.5 1.5 0 001.3 2.2h12.4a1.5 1.5 0 001.3-2.2L14 9.5V3" />
+    <path d="M7.5 15h9" />
+  </svg>
+);
+const ClassIcon = () => (
+  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 21h18" />
+    <rect x="5" y="11" width="3.5" height="7" rx="1" />
+    <rect x="10.25" y="6" width="3.5" height="12" rx="1" />
+    <rect x="15.5" y="9" width="3.5" height="9" rx="1" />
   </svg>
 );
 const MegaphoneIcon = () => (
@@ -76,7 +83,7 @@ function BroadcastPanel({ onClose }: { onClose: () => void }) {
   const studentCount = clients.filter((c) => c.role === "student").length;
 
   return (
-    <div className="absolute top-full end-0 mt-2 w-72 rounded-2xl shadow-xl z-50 overflow-hidden" style={{ background: "white", border: "2px solid #c5b8f5" }} dir={isRTL ? "rtl" : "ltr"}>
+    <div className="absolute top-full end-0 mt-2 w-72 rounded-2xl solid-shadow z-50 overflow-hidden" style={{ background: "white", border: "2px solid #c5b8f5" }} dir={isRTL ? "rtl" : "ltr"}>
       <div className="p-3" style={{ background: "#ddd4f8", borderBottom: "2px solid #c5b8f5" }}>
         <div className="flex items-center justify-between">
           <p className="font-black text-sm" style={{ color: "#1a0f6e" }}>
@@ -94,6 +101,7 @@ function BroadcastPanel({ onClose }: { onClose: () => void }) {
           onChange={(e) => setText(e.target.value)}
           placeholder={language === "en" ? "Type a message for all students..." : "اكتب رسالة لجميع الطلاب..."}
           rows={3}
+          maxLength={280}
           dir={isRTL ? "rtl" : "ltr"}
           className="w-full p-2 rounded-xl text-sm resize-none outline-none"
           style={{ background: "#fce4e4", border: "none", color: "#1a0f6e" }}
@@ -101,7 +109,7 @@ function BroadcastPanel({ onClose }: { onClose: () => void }) {
         />
         <div className="flex items-center justify-between mt-2">
           <p className="text-xs" style={{ color: "#9b8abf" }}>
-            {language === "en" ? "Ctrl+Enter to send" : "Ctrl+Enter للإرسال"}
+            {text.length}/280 · {language === "en" ? "Ctrl+Enter to send" : "Ctrl+Enter للإرسال"}
           </p>
           <button
             onClick={handleSend}
@@ -119,7 +127,7 @@ function BroadcastPanel({ onClose }: { onClose: () => void }) {
 
 export default function AppLayout() {
   const {
-    role, clientName, synced, unsync, resync, clients,
+    role, clientName, room, leave, synced, unsync, resync, clients,
     teacherState, updateTeacherState, connected, language, setLanguage,
     selfTeachingMode, programStartDate, currentDay,
     broadcastMessages, dismissBroadcast,
@@ -129,18 +137,22 @@ export default function AppLayout() {
   const isRTL = language === "ar";
   const [localView, setLocalView] = useState<View>("home");
   const [localLessonId, setLocalLessonId] = useState<string | undefined>();
+  const [experimentSim, setExperimentSim] = useState<SimId>("double-slit");
   const [surveyOpen, setSurveyOpen] = useState(false);
   const [broadcastOpen, setBroadcastOpen] = useState(false);
 
   const displayView: View = (() => {
     if (isTeacher) {
-      if (teacherState.activeView === "bloch") return "bloch";
+      if (localView === "class") return "class";
+      if (teacherState.activeView === "bloch") return "experiments";
       if (teacherState.activeView === "circuit") return "circuit";
+      if (teacherState.activeView === "experiments") return "experiments";
       return localView;
     }
     if (synced) {
-      if (teacherState.activeView === "bloch") return "bloch";
+      if (teacherState.activeView === "bloch") return "experiments";
       if (teacherState.activeView === "circuit") return "circuit";
+      if (teacherState.activeView === "experiments") return "experiments";
       if (teacherState.currentLessonId) return "lessons";
       return "home";
     }
@@ -149,18 +161,30 @@ export default function AppLayout() {
 
   const isFinalDay = selfTeachingMode && programStartDate && currentDay >= TOTAL_DAYS;
 
-  const handleNavigate = (view: View | "lessons" | "bloch" | "circuit", lessonId?: string) => {
-    const v = view as View;
-    if (isTeacher) {
-      if (v === "bloch") updateTeacherState({ activeView: "bloch" });
-      else if (v === "circuit") updateTeacherState({ activeView: "circuit" });
+  // The Bloch sphere lives inside Experiments. For synced students the teacher's choice is "bloch" or "experiments".
+  const shownSim: SimId =
+    (isTeacher || synced) && teacherState.activeView === "bloch" ? "bloch" : experimentSim;
+
+  const handleSimChange = (sim: SimId) => {
+    setExperimentSim(sim);
+    if (isTeacher) updateTeacherState({ activeView: sim === "bloch" ? "bloch" : "experiments" });
+  };
+
+  const handleNavigate = (view: View | "lessons" | "bloch" | "circuit" | "experiments", lessonId?: string, sim?: SimId) => {
+    let v = view as View | "bloch";
+    if (v === "bloch") { v = "experiments"; sim = "bloch"; }
+    if (isTeacher && v !== "class") {
+      // The class results page is private to the teacher, so students keep seeing what they had.
+      if (v === "circuit") updateTeacherState({ activeView: "circuit" });
+      else if (v === "experiments") updateTeacherState({ activeView: (sim ?? experimentSim) === "bloch" ? "bloch" : "experiments" });
       else updateTeacherState({ activeView: "lessons" });
     }
+    if (sim) setExperimentSim(sim);
     if (lessonId) {
       setLocalLessonId(lessonId);
       setLocalView("lessons");
     } else {
-      setLocalView(v === "home" ? "home" : v);
+      setLocalView(v);
     }
   };
 
@@ -170,14 +194,15 @@ export default function AppLayout() {
   const navTabs: { id: View; icon: React.ReactNode; label: string }[] = [
     { id: "home", icon: <HomeIcon />, label: language === "ar" ? "الرئيسية" : "Home" },
     { id: "lessons", icon: <LessonsIcon />, label: t(language, "lessons") },
-    { id: "bloch", icon: <BlochIcon />, label: t(language, "blochSphere") },
     { id: "circuit", icon: <CircuitIcon />, label: t(language, "circuitLab") },
+    { id: "experiments", icon: <ExperimentsIcon />, label: language === "ar" ? "التجارب" : "Experiments" },
+    ...(isTeacher ? [{ id: "class" as View, icon: <ClassIcon />, label: t(language, "classResults") }] : []),
   ];
 
   return (
     <div className="flex flex-col h-screen overflow-hidden" style={{ background: "hsl(350 100% 97%)" }} dir={isRTL ? "rtl" : "ltr"}>
       {/* Top nav */}
-      <header className="flex items-center justify-between px-4 py-2.5 shrink-0 relative"
+      <header className="flex items-center justify-between gap-3 px-4 py-2.5 shrink-0 relative whitespace-nowrap"
         style={{ background: "hsl(350 100% 93%)", borderBottom: "2px solid hsl(340 40% 88%)" }}>
         {/* Logo */}
         <div className="flex items-center gap-2">
@@ -193,39 +218,53 @@ export default function AppLayout() {
         </div>
 
         {/* Tab nav — icons with labels */}
-        <nav className="flex items-center gap-0.5">
+        <nav className="flex items-center gap-0.5 min-w-0">
           {navTabs.map((tab) => {
             const isActive = displayView === tab.id;
-            const disabled = !isTeacher && synced && (tab.id === "bloch" || tab.id === "circuit" || tab.id === "lessons");
+            const disabled = !isTeacher && synced && (tab.id === "circuit" || tab.id === "experiments" || tab.id === "lessons");
             return (
               <button
                 key={tab.id}
                 onClick={() => !disabled && handleNavigate(tab.id)}
                 disabled={disabled}
                 title={tab.label}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all disabled:opacity-40"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all disabled:opacity-40 shrink-0"
                 style={{
                   background: isActive ? "#1a0f6e" : "transparent",
                   color: isActive ? "white" : "#1a0f6e",
                 }}
               >
                 {tab.icon}
-                <span className="hidden sm:inline">{tab.label}</span>
+                <span className={isActive ? "hidden sm:inline" : "hidden xl:inline"}>{tab.label}</span>
               </button>
             );
           })}
         </nav>
 
         {/* Right controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Session info */}
-          <div className="hidden lg:flex items-center gap-2 text-xs" style={{ color: "#7c6fcd" }}>
+          <div className="hidden 2xl:flex items-center gap-2 text-xs" style={{ color: "#7c6fcd" }}>
             {teacherOnline
               ? <span className="flex items-center gap-1 font-bold" style={{ color: "#6b3abf" }}><div className="w-1.5 h-1.5 rounded-full bg-violet-500" />{t(language, "teacherOnline")}</span>
               : <span>{t(language, "noTeacher")}</span>}
             <span>·</span>
             <span>{studentCount} {t(language, studentCount === 1 ? "student_one" : "students")}</span>
           </div>
+
+          {/* Class code, shown to everyone so students can read it off the teacher's screen */}
+          {room && (
+            <button
+              type="button"
+              onClick={() => { try { void navigator.clipboard?.writeText(room); } catch { /* clipboard unavailable */ } }}
+              title={t(language, "copyClassCode")}
+              className="flex items-center gap-1.5 px-2 py-1 rounded-xl text-xs font-black transition-all solid-shadow-sm"
+              style={{ background: "#ddd4f8", color: "#1a0f6e", border: "2px solid #6b3abf", ["--shadow-color" as string]: "#6b3abf" }}
+            >
+              <span className="hidden xl:inline" style={{ color: "#6b3abf" }}>{t(language, "classCode")}</span>
+              <span className="font-mono tracking-widest text-sm" dir="ltr">{room}</span>
+            </button>
+          )}
 
           {/* Broadcast (teacher only) */}
           {isTeacher && (
@@ -237,7 +276,7 @@ export default function AppLayout() {
                 style={{ background: broadcastOpen ? "#c5b8f5" : "#ddd4f8", color: "#1a0f6e" }}
               >
                 <MegaphoneIcon />
-                <span className="hidden sm:inline">{language === "en" ? "Broadcast" : "بث"}</span>
+                <span className="hidden 2xl:inline">{language === "en" ? "Broadcast" : "بث"}</span>
               </button>
               {broadcastOpen && <BroadcastPanel onClose={() => setBroadcastOpen(false)} />}
             </div>
@@ -247,7 +286,7 @@ export default function AppLayout() {
           {isTeacher ? (
             <div className="flex items-center gap-1 px-2 py-1 rounded-xl text-xs font-bold" style={{ background: "#ddd4f8", color: "#1a0f6e" }}>
               <TeacherBadgeIcon />
-              <span className="hidden sm:inline">{t(language, "teacher")}</span>
+              <span className="hidden 2xl:inline">{t(language, "teacher")}</span>
             </div>
           ) : synced ? (
             <button onClick={unsync} className="flex items-center gap-1 px-2 py-1 rounded-xl text-xs font-bold transition-all"
@@ -265,6 +304,17 @@ export default function AppLayout() {
             </button>
           )}
 
+          {/* Feedback survey (students) */}
+          {!isTeacher && (
+            <button
+              onClick={() => setSurveyOpen(true)}
+              className="px-2 py-1 rounded-xl text-xs font-bold hidden xl:block"
+              style={{ background: "#ddd4f8", color: "#1a0f6e" }}
+            >
+              {t(language, "feedback")}
+            </button>
+          )}
+
           {/* Language */}
           <button onClick={() => setLanguage(language === "en" ? "ar" : "en")}
             className="px-2 py-1 rounded-xl text-xs font-bold"
@@ -273,12 +323,32 @@ export default function AppLayout() {
           </button>
 
           {/* Name */}
-          <span className="text-xs font-medium hidden md:block" style={{ color: "#7c6fcd" }}>{clientName}</span>
+          <span className="text-xs font-medium hidden 2xl:block max-w-[8rem] truncate" style={{ color: "#7c6fcd" }}>{clientName}</span>
+
+          {/* Leave (important on shared lab computers) */}
+          <button
+            onClick={() => { if (window.confirm(t(language, "leaveConfirm"))) leave(); }}
+            className="px-2 py-1 rounded-xl text-xs font-bold"
+            style={{ background: "white", color: "#1a0f6e", border: "1px solid #c5b8f5" }}
+          >
+            {t(language, "leaveClass")}
+          </button>
 
           {/* Connection */}
-          <div className={`w-2 h-2 rounded-full ${connected ? "bg-green-400" : "bg-amber-400 animate-pulse"}`} />
+          <div
+            className={`w-2 h-2 rounded-full ${connected ? "bg-green-400" : "bg-amber-400 animate-pulse"}`}
+            title={connected ? t(language, "connectedToServer") : t(language, "reconnecting")}
+          />
         </div>
       </header>
+
+      {/* Connection lost banner */}
+      {!connected && (
+        <div className="px-4 py-1.5 text-xs font-bold shrink-0" role="status"
+          style={{ background: "#fff3cd", borderBottom: "1px solid #f5e4b8", color: "#6e4a0f" }}>
+          {t(language, "connectionLost")}
+        </div>
+      )}
 
       {/* Broadcast messages (students only) */}
       {broadcastMessages.length > 0 && (
@@ -342,10 +412,12 @@ export default function AppLayout() {
           <Dashboard onNavigate={handleNavigate} />
         ) : displayView === "lessons" ? (
           <LessonsPage initialLessonId={localLessonId} onNavigate={handleNavigate} />
-        ) : displayView === "bloch" ? (
-          <BlochPage />
         ) : displayView === "circuit" ? (
           <CircuitPage />
+        ) : displayView === "experiments" ? (
+          <ExperimentsPage key={shownSim} defaultSim={shownSim} onSimChange={handleSimChange} />
+        ) : displayView === "class" && isTeacher ? (
+          <ClassPage />
         ) : (
           <Dashboard onNavigate={handleNavigate} />
         )}

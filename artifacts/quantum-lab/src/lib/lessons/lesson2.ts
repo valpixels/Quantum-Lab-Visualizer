@@ -7,10 +7,9 @@ export const lesson2: LessonModule = {
   title_ar: "التراكب والبوابات",
   description: "Give a qubit instructions, discover the experiment that proves it is not secretly 0 or 1, and write your first quantum code.",
   description_ar: "أعطِ الكيوبت تعليمات، واكتشف التجربة التي تثبت أنه ليس سراً 0 أو 1، واكتب أول شيفرة كمومية لك.",
-  topics: ["Quantum gates", "Hadamard", "Interference", "The Z gate", "Your first program", "Loops"],
-  topics_ar: ["البوابات الكمومية", "هادامار", "التداخل", "بوابة Z", "برنامجك الأول", "الحلقات"],
+  topics: ["Quantum gates", "Hadamard", "Interference", "Double slit", "The Z gate", "Your first program", "Loops"],
+  topics_ar: ["البوابات الكمومية", "هادامار", "التداخل", "الشق المزدوج", "بوابة Z", "برنامجك الأول", "الحلقات"],
   difficulty: "Beginner",
-  estimatedMinutes: 30,
   dayIndex: 2,
   practice: [
     {
@@ -138,6 +137,41 @@ So far H looks like a fancy coin flip. If that were all it did, quantum computer
 حتى الآن تبدو H كأنها رمي عملة فاخر. لو كان هذا كل ما تفعله لكانت الحواسيب الكمومية طريقة باهظة جداً لرمي العملات. والصفحة التالية تُظهر لماذا ليس الأمر كذلك.`,
       visualHint: "bloch",
       blochState: { theta: Math.PI / 2, phi: 0 },
+    },
+    {
+      id: "q2-exp",
+      title: "Experiment: two slits, one electron",
+      title_ar: "تجربة: شقّان وإلكترون واحد",
+      body: `Is a superposition just a hidden coin? Before returning to gates, watch what happens when something has two routes to take.
+
+Predict: electrons are fired one by one at a wall with two slits. What will the screen show after many hits, two bands or something else?
+
+Run it:
+1. Detector off. Fire until you have a few hundred electrons.
+2. Switch the detector on (the screen clears) and fire again.
+3. Compare the two pictures.`,
+      body_ar: `هل التراكب مجرد عملة خفية؟ قبل العودة إلى البوابات، شاهد ما يحدث عندما يكون أمام شيء ما طريقان.
+
+توقّع: تُطلق الإلكترونات واحداً واحداً على حاجز فيه شقان. ماذا ستُظهر الشاشة بعد ضربات كثيرة، شريطين أم شيئاً آخر؟
+
+شغّلها:
+1. الكاشف معطّل. أطلق حتى تجمع بضع مئات من الإلكترونات.
+2. شغّل الكاشف (تُمسح الشاشة) وأطلق من جديد.
+3. قارن الصورتين.`,
+      reveal: `Connect it to your circuit:
+• The two slits play the role of the two routes between a first and second H, as the next page shows.
+• Dark stripes are places where the two amplitudes cancel, like the answer 1 in H·H.
+• The detector records which route was taken. With that record, the routes can no longer cancel. In circuit terms, it is like measuring between two H gates: the result becomes 50/50.
+
+"Detector" does not mean a person looking. Any physical record of the route is enough.`,
+      reveal_ar: `اربطها بدائرتك:
+• يؤدي الشقان دور الطريقين بين H أولى وH ثانية، كما تُظهر الصفحة التالية.
+• الخطوط المظلمة مواضع تلغي فيها السعتان بعضهما، مثل الإجابة 1 في H·H.
+• يسجّل الكاشف أي طريق سُلك. ومع هذا السجل لا يعود الطريقان قادرين على الإلغاء. وبلغة الدوائر يشبه ذلك القياس بين البوابتين: تصبح النتيجة 50/50.
+
+«الكاشف» لا يعني شخصاً ينظر. يكفي أي سجل فيزيائي للطريق.`,
+      visualHint: "none",
+      experiment: "double-slit",
     },
     {
       id: "q2-3",
@@ -385,6 +419,15 @@ for i in range(n):
       correctIndex: 1,
       explanation: "0 → 1 → 0 → 1. An odd number of flips ends at 1.",
       explanation_ar: "0 ← 1 ← 0 ← 1. عدد فردي من القلبات ينتهي عند 1.",
+    },
+    {
+      question: "Why does switching on the slit detector remove the stripes?",
+      question_ar: "لماذا يزيل تشغيل كاشف الشقين الخطوط؟",
+      options: ["The electrons run out of energy", "A record of which slit was taken stops the two routes from interfering", "The screen stops working", "The slits close"],
+      options_ar: ["تنفد طاقة الإلكترونات", "سجلّ الشق المسلوك يمنع تداخل الطريقين", "تتعطل الشاشة", "ينغلق الشقان"],
+      correctIndex: 1,
+      explanation: "Interference needs the two routes to leave no record telling them apart.",
+      explanation_ar: "يتطلب التداخل ألا يترك الطريقان سجلاً يميّز بينهما.",
     },
   ],
 };

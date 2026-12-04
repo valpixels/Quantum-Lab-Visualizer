@@ -4,6 +4,7 @@ import { CircuitGate } from "@/lib/websocket";
 import { t } from "@/lib/i18n";
 import QuantumCircuit, { GatePalette } from "@/components/QuantumCircuit";
 import CodeEditor from "@/components/CodeEditor";
+import { EXAMPLE_EXPLANATIONS } from "@/lib/example-explanations";
 import { runProgram, gatesToCode, qubitsNeeded } from "@/lib/pycircuit";
 import {
   EXAMPLE_CIRCUITS,
@@ -97,6 +98,7 @@ export default function CircuitPage() {
   const [selectedGate, setSelectedGate] = useState<string>("H");
   const [result, setResult] = useState<RunResult | null>(null);
   const [tab, setTab] = useState<"grid" | "code">("grid");
+  const [activeExample, setActiveExample] = useState<string | null>(null);
   const [code, setCode] = useState(STARTER_CODE);
   const [codeError, setCodeError] = useState<{ line: number; en: string; ar: string } | null>(null);
   const [codeOutput, setCodeOutput] = useState<string[]>([]);
@@ -152,7 +154,7 @@ export default function CircuitPage() {
                   {t(language, "runCircuit")}
                 </button>
                 <button
-                  onClick={() => setGates([])}
+                  onClick={() => { setGates([]); setActiveExample(null); }}
                   className="px-3 py-1 rounded-lg text-xs font-bold"
                   style={{ background: "#fce4e4", color: "#1a0f6e" }}
                 >
@@ -263,9 +265,14 @@ export default function CircuitPage() {
                 {EXAMPLE_CIRCUITS.map((ex) => (
                   <button
                     key={ex.id}
-                    onClick={() => setGates(cloneGates(ex.gates))}
-                    className="w-full px-2 py-1.5 rounded-lg text-xs font-bold transition-all bg-white"
-                    style={{ color: "#1a0f6e", border: "2px solid #c5b8f5", textAlign: isRTL ? "right" : "left" }}
+                    onClick={() => { setGates(cloneGates(ex.gates)); setActiveExample(ex.id); }}
+                    className="w-full px-2 py-1.5 rounded-lg text-xs font-bold transition-all"
+                    style={{
+                      color: activeExample === ex.id ? "white" : "#1a0f6e",
+                      background: activeExample === ex.id ? "#1a0f6e" : "white",
+                      border: `2px solid ${activeExample === ex.id ? "#1a0f6e" : "#c5b8f5"}`,
+                      textAlign: isRTL ? "right" : "left",
+                    }}
                   >
                     {language === "ar" ? ex.label_ar : ex.label}
                   </button>
@@ -285,6 +292,23 @@ export default function CircuitPage() {
             <pre className="whitespace-pre-wrap" style={{ fontFamily: "inherit" }}>{qasm}</pre>
           </div>
         </div>
+
+        {/* How an example works */}
+        {activeExample && EXAMPLE_EXPLANATIONS[activeExample] && (
+          <div className="p-3" dir={isRTL ? "rtl" : "ltr"} style={{ borderTop: "2px solid #f0b8b8" }}>
+            <p className="font-black text-xs mb-1.5 uppercase tracking-wider" style={{ color: "#6b3abf" }}>
+              {language === "ar" ? "كيف تعمل" : "How it works"}
+            </p>
+            <p className="text-xs leading-relaxed mb-2" style={{ color: "#1a0f6e" }}>
+              {language === "ar" ? EXAMPLE_EXPLANATIONS[activeExample].ar : EXAMPLE_EXPLANATIONS[activeExample].en}
+            </p>
+            <p className="text-xs leading-relaxed" style={{ color: result ? "#065f46" : "#9b8abf", fontStyle: result ? "normal" : "italic" }}>
+              {result
+                ? language === "ar" ? EXAMPLE_EXPLANATIONS[activeExample].hint_ar : EXAMPLE_EXPLANATIONS[activeExample].hint_en
+                : language === "ar" ? "اضغط تشغيل لترى النتائج وما يجب أن تتوقعه." : "Press Run to see the results and what to expect."}
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -9,7 +9,6 @@ export const lesson4: LessonModule = {
   topics: ["Harvest now, decrypt later", "RSA and Shor", "BB84 key exchange", "Post-quantum cryptography"],
   topics_ar: ["اجمع الآن وفُكّ لاحقاً", "RSA وشور", "تبادل المفاتيح BB84", "التشفير ما بعد الكمّي"],
   difficulty: "Intermediate",
-  estimatedMinutes: 30,
   dayIndex: 4,
   practice: [
     {
@@ -74,7 +73,7 @@ How worried should we be today? Honest answer: not about this morning, but about
 • Breaking real RSA keys needs a machine with thousands of reliable ("logical") qubits, which would take far more physical qubits to build. One 2025 estimate put it at under a million noisy physical qubits, a drastic drop from earlier estimates, but still far beyond today.
 • Nobody knows when it will arrive, and that is the point. Replacing the locks of the whole internet takes many years, so work has to start long before the machine exists.
 
-There are two families of defence. One uses quantum physics itself: the BB84 protocol on the next page. The other uses new mathematics, on ordinary computers: post-quantum cryptography, two pages later.`,
+There are two families of defence. One uses quantum physics itself: the BB84 protocol on the next page. The other uses new mathematics, on ordinary computers: post-quantum cryptography, later in this lesson.`,
       body_ar: `في عام 1994 اكتشف عالم الرياضيات بيتر شور خوارزمية كمومية تحلّل الأعداد الضخمة إلى عواملها بكفاءة. وحاسوب كمومي كبير بما يكفي يشغّل خوارزمية شور سيكسر RSA، وكذلك أقفال المنحنيات الإهليلجية المستخدمة في جزء كبير من الإنترنت. (سترى الفكرة وراءها في الدرس السادس.)
 
 ما مقدار القلق اليوم؟ الجواب الصادق: لا على صباح اليوم، بل على التخطيط.
@@ -83,7 +82,7 @@ There are two families of defence. One uses quantum physics itself: the BB84 pro
 • وكسر مفاتيح RSA الحقيقية يحتاج إلى آلة بآلاف الكيوبتات المنطقية الموثوقة، ما يتطلب كيوبتات فيزيائية أكثر بكثير لبنائها. وقدّر أحد التقديرات في 2025 العدد بأقل من مليون كيوبت فيزيائي مضطرب، وهذا انخفاض كبير عن التقديرات السابقة، لكنه لا يزال أبعد بكثير مما نملكه اليوم.
 • لا أحد يعرف متى سيصل ذلك، وهذا هو بيت القصيد. فاستبدال أقفال الإنترنت كله يستغرق سنوات طويلة، لذا يجب أن يبدأ العمل قبل وجود الآلة بزمن طويل.
 
-وهناك عائلتان من الدفاعات. إحداهما تستخدم فيزياء الكم نفسها: بروتوكول BB84 في الصفحة التالية. والأخرى تستخدم رياضيات جديدة على حواسيب عادية: التشفير ما بعد الكمّي، بعد صفحتين.`,
+وهناك عائلتان من الدفاعات. إحداهما تستخدم فيزياء الكم نفسها: بروتوكول BB84 في الصفحة التالية. والأخرى تستخدم رياضيات جديدة على حواسيب عادية: التشفير ما بعد الكمّي، لاحقاً في هذا الدرس.`,
       visualHint: "none",
     },
     {
@@ -134,10 +133,47 @@ Use the Bloch sphere in the Practice tab to prepare these four states and see wh
       blochState: { theta: Math.PI / 2, phi: 0 },
     },
     {
+      id: "q4-exp",
+      title: "Experiment: catch Eve",
+      title_ar: "تجربة: اكشف إيف",
+      body: `Predict: with no spy, how many of Alice's and Bob's kept bits will differ? With a spy, Eve, who measures every qubit and sends a fresh one on to Bob?
+
+Run it:
+1. Eve off, 16 qubits. Step through the protocol. Check which rounds are kept and why.
+2. Eve on, 16 qubits. Run it five times and write down each error rate. Did Eve ever slip through?
+3. Eve on, 1000 qubits. Run it a few times.
+
+Explain:
+• About what fraction of rounds survive sifting?
+• Why do small runs jump around while large runs settle down? Near what value?`,
+      body_ar: `توقّع: دون جاسوس، كم من البتات المحتفظ بها ستختلف بين أليس وبوب؟ وماذا مع جاسوسة، إيف، تقيس كل كيوبت وترسل كيوبتاً جديداً إلى بوب؟
+
+شغّلها:
+1. إيف معطّلة، 16 كيوبتاً. تابع خطوات البروتوكول وانظر أي الجولات تُبقى ولماذا.
+2. إيف تعمل، 16 كيوبتاً. شغّلها خمس مرات ودوّن معدل الخطأ كل مرة. هل أفلتت إيف يوماً؟
+3. إيف تعمل، 1000 كيوبت. شغّلها بضع مرات.
+
+فسّر:
+• ما نسبة الجولات التي تنجو من التصفية تقريباً؟
+• لماذا تتقلب التجارب الصغيرة بينما تستقر الكبيرة؟ وقرب أي قيمة؟`,
+      reveal: `• If each checked bit exposes Eve with chance ¼, the chance she escapes k checked bits is (¾)ᵏ. For k = 10 that is about 6%. For k = 50 it is less than one in a million.
+
+Checked bits are announced in public, so Alice and Bob throw them away and keep only the rest as key.
+
+This simulation has perfect equipment. Real links have some noise, so Alice and Bob set an error threshold and abort above it.`,
+      reveal_ar: `• إذا كان كل بت مفحوص يكشف إيف باحتمال ¼، فاحتمال إفلاتها من k بتاً مفحوصاً هو (¾)ᵏ. عند k = 10 نحو 6%. وعند k = 50 أقل من واحد في المليون.
+
+البتات المفحوصة تُعلن على الملأ، فيتخلص منها أليس وبوب ويُبقيان الباقي فقط مفتاحاً.
+
+أجهزة هذه المحاكاة مثالية. أما الوصلات الحقيقية ففيها ضجيج، لذا يحدد أليس وبوب عتبة للخطأ ويلغيان العملية إذا تجاوزها.`,
+      visualHint: "none",
+      experiment: "bb84",
+    },
+    {
       id: "q4-4",
       title: "Why Eve gets caught",
       title_ar: "لماذا يُكشف أمر إيف",
-      body: `Now Eve tries to spy: she intercepts every qubit, measures it, and sends a fresh one on to Bob.
+      body: `Here is what Eve was doing: she intercepts every qubit, measures it, and sends a fresh one on to Bob.
 
 She has a problem. She does not know which basis Alice used, so she must guess. Half of the time she guesses wrong. When she does, her measurement collapses the qubit into the wrong state, and what she re-sends is a coin flip as far as the original is concerned.
 
@@ -150,7 +186,7 @@ Why can't Eve just copy each qubit, measure the copy and forward the original? T
 BB84 is not just theory. Quantum key distribution links run over optical fibre in many cities, and in 2017 a Chinese satellite shared keys over thousands of kilometres. Products from companies such as ID Quantique are used in pilot projects, including quantum-safe security work for ports and shipping in Abu Dhabi.
 
 The limits are real: it needs special hardware, the distance over fibre is limited, and Alice and Bob must still be sure they are talking to each other and not to Eve.`,
-      body_ar: `الآن تحاول إيف التجسس: تعترض كل كيوبت وتقيسه ثم ترسل كيوبتاً جديداً إلى بوب.
+      body_ar: `إليك ما كانت تفعله إيف: تعترض كل كيوبت وتقيسه ثم ترسل كيوبتاً جديداً إلى بوب.
 
 لديها مشكلة. فهي لا تعرف أي أساس استخدمته أليس، فعليها أن تخمّن. وفي نصف الحالات تخمّن خطأً. وعندما تفعل، يُنهي قياسها تراكب الكيوبت إلى الحالة الخطأ، وما تعيد إرساله يكون رمي عملة بالنسبة إلى الأصل.
 
@@ -277,6 +313,15 @@ Either way the message for your generation is the same: a lot of the internet's 
       correctIndex: 1,
       explanation: "Post-quantum algorithms run on normal computers. BB84 needs quantum hardware and uses physics for security.",
       explanation_ar: "تعمل خوارزميات ما بعد الكم على حواسيب عادية. أما BB84 فيحتاج إلى عتاد كمومي ويستمد أمانه من الفيزياء.",
+    },
+    {
+      question: "Eve intercepts everything and Alice and Bob check 10 kept bits. What is the chance all 10 still match?",
+      question_ar: "تعترض إيف كل شيء ويفحص أليس وبوب 10 بتات محتفظاً بها. ما احتمال أن تتطابق كلها؟",
+      options: ["0%", "About 6%", "25%", "75%"],
+      options_ar: ["0%", "نحو 6%", "25%", "75%"],
+      correctIndex: 1,
+      explanation: "Each bit matches with chance ¾, and (¾)¹⁰ ≈ 0.056.",
+      explanation_ar: "يتطابق كل بت باحتمال ¾، و(¾)¹⁰ ≈ 0.056.",
     },
   ],
 };
