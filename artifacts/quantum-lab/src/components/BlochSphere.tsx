@@ -12,6 +12,7 @@ interface BlochSphereProps {
    * so everyone, including synced students, can look around. Defaults to "state" when interactive, otherwise "view".
    */
   dragMode?: "state" | "view";
+  /** Slowly turns the view. On by default when the sphere is display-only. */
   autoRotate?: boolean;
 }
 
@@ -32,7 +33,7 @@ export default function BlochSphere({
   interactive = false,
   onStateChange,
   dragMode,
-  autoRotate = false,
+  autoRotate = !interactive,
 }: BlochSphereProps) {
   const mountRef = useRef<HTMLDivElement>(null);
 
@@ -141,10 +142,11 @@ export default function BlochSphere({
     let dragIsState = false;
     let last = { x: 0, y: 0 };
 
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     const animate = () => {
       frame = requestAnimationFrame(animate);
-      if (propsRef.current.autoRotate && !dragging) yaw += 0.003;
+      if (propsRef.current.autoRotate && !dragging && !reduceMotion.matches) yaw += 0.003;
       sphereGroup.rotation.y = yaw;
       sphereGroup.rotation.x = pitch;
       renderer.render(scene, camera);

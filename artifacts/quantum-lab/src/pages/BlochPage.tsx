@@ -67,6 +67,7 @@ export default function BlochPage() {
           style={{ background: "white", border: "3px solid #c5b8f5" }}
         >
           <BlochSphere
+            autoRotate
             theta={displayTheta}
             phi={displayPhi}
             interactive={interactive}
